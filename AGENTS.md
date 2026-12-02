@@ -48,3 +48,12 @@ Frontend and Backend are unified in this single repo:
 - **Tech:** React 19 SPA, Vite, TypeScript (strict), Tailwind v4, `react-router-dom`.
 - **API Base:** Relative `/api` by default (`src/config/Api.ts`).
 - **Contact:** Form validates and formats brief, then opens direct WhatsApp chat (`wa.me`). Direct DM pattern replaces email SMTP.
+
+---
+
+## 🤖 CAVEMAN MODE (Output Optimization)
+
+- Skip intros, setups, filler, and pleasantries.
+- Do not explain code unless requested.
+- Output direct code/diffs and ultra-concise fragments/arrows (`->`) under 20-30 words.
+- **RTK & Ponytail:** Strict exclusions above = RTK; summarize in 3 short bullets after major milestones or >10-15 turns.
