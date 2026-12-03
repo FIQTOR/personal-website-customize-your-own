@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { S, waLink } from '../data/site';
 import { PageHeader } from '../components/FilterGallery';
 import { useLanguage } from '../lib/catalog';
+import { useReveal } from '../hooks/useReveal';
 import { isReducedMotion } from '../lib/utils';
 
 /**
@@ -17,7 +18,7 @@ import { isReducedMotion } from '../lib/utils';
  * the card back to `opacity:0` and it vanished on click.
  */
 export default function Career() {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useReveal();
   const { lang } = useLanguage();
   const tlRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(0);

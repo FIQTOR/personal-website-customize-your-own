@@ -606,7 +606,7 @@ body.nosc{overflow:hidden}
 .bc{font-size:.85rem;color:var(--muted);margin-bottom:1.2rem}.bc a{text-decoration:none}.bc a:hover{text-decoration:underline}
 .ph h1{font-size:clamp(2.4rem,7vw,5.5rem);letter-spacing:-.045em;line-height:1;font-weight:800}
 .ph p.lead{color:var(--muted);max-width:50ch;margin-top:1rem;line-height:1.6;font-size:clamp(1rem,1.4vw,1.15rem)}
-.pgsec{padding-top:2rem}
+.sec.pgsec{padding-top:clamp(1.25rem,3vh,2rem)}
 .tools{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .flt{display:flex;gap:.5rem;flex-wrap:wrap}
 .flt button{min-height:2.75rem;padding:0 1.1rem;border-radius:999px;border:1px solid var(--line);background:none;color:#fff;cursor:pointer;font-size:.9rem;transition:.25s var(--ease)}
