@@ -642,32 +642,10 @@ export function HomeSections() {
         </p>
       </Section>
 
-      {/* Order follows the order a prospect's questions are actually answered:
-          "can they build it?" (work) → "did it work for others?" (quotes) →
-          "what does it cost?" (table) → "how do I start?" (process + FAQ) →
-          "who is this person?" → live proof → credentials → CTA. */}
-      <Testimonials />
-
-      <Pricing />
-
-      <Section
-        id="how"
-        kick={t('How it works', 'Cara kerjanya', '合作流程')}
-        title={t('From first message to live.', 'Dari chat pertama sampai online.', '从第一条消息到上线。')}
-      >
-        <ProcessSteps />
-        <div className="home-faq">
-          <h3 className="rv">{t('Common questions.', 'Pertanyaan umum.', '常见问题。')}</h3>
-          <FaqList limit={4} compact />
-          <p className="rv">
-            <Link className="btn2" to="/contact">
-              {t('All questions & the contact form', 'Semua pertanyaan & form kontak', '全部问题与联系表单')} →
-            </Link>
-          </p>
-        </div>
-      </Section>
-
-
+      {/* Order balances recruiters/HR and prospective clients:
+          "can they build it?" (work) → "who is this engineer?" (about + career) →
+          "did it work for others?" (quotes) → "what does it cost?" (table) →
+          "how do I start?" (process + FAQ) → live proof → credentials → CTA. */}
       <Section id="about" kick={t('About', 'Tentang', '关于')} title={t('An engineer who also runs the business.', 'Engineer yang juga menjalankan bisnis.', '既编码又经营的工程师。')}>
         <div className="ab">
           <div>
@@ -757,6 +735,27 @@ export function HomeSections() {
         </div>
         <KeyFacts />
         <Cloud />
+      </Section>
+
+      <Testimonials />
+
+      <Pricing />
+
+      <Section
+        id="how"
+        kick={t('How it works', 'Cara kerjanya', '合作流程')}
+        title={t('From first message to live.', 'Dari chat pertama sampai online.', '从第一条消息到上线。')}
+      >
+        <ProcessSteps />
+        <div className="home-faq">
+          <h3 className="rv">{t('Common questions.', 'Pertanyaan umum.', '常见问题。')}</h3>
+          <FaqList limit={4} compact />
+          <p className="rv">
+            <Link className="btn2" to="/contact">
+              {t('All questions & the contact form', 'Semua pertanyaan & form kontak', '全部问题与联系表单')} →
+            </Link>
+          </p>
+        </div>
       </Section>
 
       <Section id="live" kick={t('Live', 'Live', '实时')} title={t('Real numbers, updated live.', 'Angka nyata, diperbarui langsung.', '实时更新的真实数据。')}>

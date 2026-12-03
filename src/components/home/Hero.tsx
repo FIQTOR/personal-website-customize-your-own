@@ -293,7 +293,7 @@ export function Hero({ started }: { started: boolean }) {
       <div className="side left">
         <div className="eyebrow" data-anim="fade" style={{ opacity: 0 }}>
           <i />
-          {t('Available for new projects', 'Tersedia untuk proyek baru', '接受新项目合作')}
+          {t('Available for roles & projects', 'Terbuka untuk kerja & proyek', '开放全职与项目合作')}
         </div>
         <h1 className="title" data-split="lines">
           <span className="line">{t('Hi, I’m', 'Halo, saya', '你好，我是')}</span>
@@ -301,9 +301,9 @@ export function Hero({ started }: { started: boolean }) {
         </h1>
         <p className="lead" data-split="words">
           {t(
-            'I design and build fast, accessible products with real business value.',
-            'Saya merancang dan membangun produk yang cepat, mudah diakses, dan bernilai bisnis nyata.',
-            '我设计并打造快速、无障碍且具有真实商业价值的产品。',
+            `${S.legalName} — ${S.role} building fast, accessible products with real business value.`,
+            `${S.legalName} — ${S.role} yang merancang dan membangun produk cepat, aksesibel, dan bernilai bisnis nyata.`,
+            `${S.legalName} — ${S.role}，致力于打造快速、无障碍且具有真实商业价值的产品。`,
           )}
         </p>
         <p className="hero-rot" style={{ opacity: 0 }}>
@@ -379,6 +379,9 @@ export function Hero({ started }: { started: boolean }) {
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </Link>
+          <a className="cta-ghost" href={lang === 'en' ? S.resume.atsEn : S.resume.atsId} download>
+            {t('Download CV', 'Unduh CV', '下载简历')} ↓
+          </a>
           {/* A visitor who already knows what they want should not have to
               scroll to the footer to start a conversation. */}
           <a className="cta-ghost" href={waLink(lang)} target="_blank" rel="noopener">
