@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutlet } from 'react-router-dom';
+import { BRAND_NAME } from '../config/Identity';
 import { isReducedMotion, wait } from '../lib/utils';
 
 /* =====================================================================
@@ -65,13 +66,13 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
   const [label, setLabel] = useState(() => ss.get('pt') ?? '');
   const [visible, setVisible] = useState(initialPhase !== 'idle');
   const [switching, setSwitching] = useState(false);
-  const [pct, setPct] = useState(0);
 
   const busy = useRef(false);
   const busySince = useRef(0);
   const activeAnims = useRef<Animation[]>([]);
   const colsRef = useRef<HTMLDivElement>(null);
   const ldRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
   const lblRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
 
@@ -149,9 +150,10 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
     };
 
     const finish = async () => {
-      setPct(100);
+      if (fillRef.current) fillRef.current.style.clipPath = 'inset(0 0% 0 0)';
+      if (ldRef.current) ldRef.current.setAttribute('aria-valuenow', '100');
       if (barRef.current) barRef.current.style.transform = 'scaleX(1)';
-      await wait(280);
+      await wait(350);
       if (cancelled) return;
       if (ldRef.current) {
         const a = ldRef.current.animate(
@@ -166,15 +168,24 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
       await curtainUp();
     };
 
-    const tick = () => {
-      const t = performance.now() - t0;
-      const tp = Math.min(1, t / 1600);
-      const e = 1 - Math.pow(1 - tp, 3);
-      const p = Math.min(e, loaded ? 1 : 0.92);
-      setPct(Math.round(p * 100));
-      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+    const MIN_DURATION = 1800;
+    const HOLD_AT = 90;
+    const EASING = 0.12;
+    let progress = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - t0;
+      const timeTarget = Math.min(HOLD_AT, (elapsed / MIN_DURATION) * HOLD_AT);
+      const target = (loaded && elapsed >= MIN_DURATION) || elapsed > 7000 ? 100 : timeTarget;
+
+      progress += (target - progress) * EASING;
+      if (target === 100 && progress > 99.5) progress = 100;
+
+      if (fillRef.current) fillRef.current.style.clipPath = `inset(0 ${100 - progress}% 0 0)`;
+      if (ldRef.current) ldRef.current.setAttribute('aria-valuenow', String(Math.round(progress)));
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress / 100})`;
       if (cancelled) return;
-      if (p >= 1 || t > 7000) {
+      if (progress >= 100) {
         void finish();
         return;
       }
@@ -373,17 +384,19 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
           {phase === 'arriving' ? label : ''}
         </div>
         {showLoader ? (
-          <div className="pt-ld" ref={ldRef} style={{ display: 'flex' }}>
-            {/* Just the name, set as type: centred, bold, no artwork. The
-                raster mark and the dot-matrix canvas both only delayed the
-                first paint to say what this one line says. */}
-            <b className="pt-name">FIQTOR</b>
-            <div className="pt-meta">
-              <span>Loading portfolio</span>
-              <b>
-                <span>{pct}</span>
-                <small>%</small>
-              </b>
+          <div
+            className="pt-ld"
+            ref={ldRef}
+            role="progressbar"
+            aria-label="Loading"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={0}
+            style={{ display: 'flex' }}
+          >
+            <div className="pt-word" aria-label={BRAND_NAME}>
+              <span className="outline" aria-hidden="true">{BRAND_NAME}</span>
+              <span className="fill" ref={fillRef} aria-hidden="true">{BRAND_NAME}</span>
             </div>
           </div>
         ) : null}

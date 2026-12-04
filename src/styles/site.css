@@ -64,10 +64,13 @@ html.ld .pt-ld,.pt.ld .pt-ld{display:flex}
 @keyframes ldl{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
 .pt-dots i{aspect-ratio:1;border-radius:50%;background:#fff;opacity:.15;animation:dw 1.5s var(--d,0s) infinite ease-in-out}
 @keyframes dw{0%,100%{opacity:.12;transform:scale(.5)}45%{opacity:1;transform:scale(1.15)}}
-/* Loader wordmark: plain type, centred and bold. Sized in `vw` with a `rem`
-   cap so it never runs edge to edge on a phone. */
-.pt-name{font-size:clamp(2.4rem,9vw,5.5rem);font-weight:800;letter-spacing:-.045em;line-height:1;color:#fff;animation:ldl .9s var(--ease) both}
-html[data-theme="light"] .pt-name{color:#0a0a0a}
+/* Loader wordmark: outlined + metallic left-to-right fill. */
+.pt-word{position:relative;font-family:'Unbounded',system-ui,'Arial Black',sans-serif;font-weight:800;font-size:clamp(44px,15vw,220px);letter-spacing:.02em;line-height:1;user-select:none}
+.pt-word .outline{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.35)}
+.pt-word .fill{position:absolute;inset:0;color:transparent;background-image:linear-gradient(105deg,#6b6b6b 0%,#ffffff 18%,#8a8a8a 36%,#ffffff 54%,#6b6b6b 72%,#ffffff 90%,#6b6b6b 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:ptShine 1.4s linear infinite;clip-path:inset(0 100% 0 0);will-change:clip-path}
+@keyframes ptShine{to{background-position:-250% 0}}
+html[data-theme="light"] .pt-word .outline{-webkit-text-stroke-color:rgba(10,10,10,.28)}
+html[data-theme="light"] .pt-word .fill{background-image:linear-gradient(105deg,#737373 0%,#0a0a0a 18%,#525252 36%,#0a0a0a 54%,#737373 72%,#0a0a0a 90%,#737373 100%)}
 .pt-meta{position:absolute;left:clamp(1.25rem,4vw,3rem);right:clamp(1.25rem,4vw,3rem);bottom:clamp(1.25rem,4vw,2.4rem);display:flex;justify-content:space-between;align-items:flex-end;color:var(--muted);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase}
 .pt-meta b{font-size:clamp(3rem,12vw,8rem);line-height:.85;letter-spacing:-.06em;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
 .pt-meta b small{font-size:.28em;letter-spacing:0;margin-left:.15em;color:var(--muted)}
