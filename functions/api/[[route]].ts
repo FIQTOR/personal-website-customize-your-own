@@ -533,13 +533,26 @@ app.get('/v1/crypto', async (c) => {
 import socialConfig, { TikTokStats, InstagramStats } from './config/social';
 
 // In-memory cache for Worker runtime (RapidAPI quota safeguard)
-// Cache TTL 3 hours (10,800,000 ms) -> at most 8 requests/day even on continuous traffic
+// Cache TTL 6 hours (21,600,000 ms) -> at most 4 requests/day per isolate
 let cachedTikTok: { data: TikTokStats; timestamp: number } | null = null;
 let cachedInstagram: { data: InstagramStats; timestamp: number } | null = null;
-const SOCIAL_CACHE_TTL_MS = 3 * 60 * 60 * 1000;
+const SOCIAL_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const SOCIAL_LIVE_MAX_AGE_S = 21600; // 6 hours
+const SOCIAL_FALLBACK_MAX_AGE_S = 300; // 5 minutes
 
 app.get('/v1/social/stats', async (c) => {
-  const rapidApiKey = c.env.RAPIDAPI_KEY || '40e7615249mshfb89601bacacddbp1a4109jsne882c2464885';
+  const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+  const cacheKey = new Request('https://cache.internal/api/v1/social/stats');
+  if (edgeCache) {
+    try {
+      const cachedRes = await edgeCache.match(cacheKey);
+      if (cachedRes) return cachedRes;
+    } catch {
+      // Ignore Cache API errors in non-standard runtimes
+    }
+  }
+
+  const rapidApiKey = c.env.RAPIDAPI_KEY?.trim();
   let tiktokData = socialConfig.tiktok;
   let instagramData = socialConfig.instagram;
   let sourceTikTok = 'fallback';
@@ -626,7 +639,10 @@ app.get('/v1/social/stats', async (c) => {
     }
   }
 
-  return c.json(
+  const hasLive = sourceTikTok !== 'fallback' || sourceInstagram !== 'fallback';
+  const maxAge = hasLive ? SOCIAL_LIVE_MAX_AGE_S : SOCIAL_FALLBACK_MAX_AGE_S;
+
+  const response = c.json(
     {
       success: true,
       source: {
@@ -641,10 +657,21 @@ app.get('/v1/social/stats', async (c) => {
     },
     200,
     {
-      // Browser & CDN cache for 2 hours (7200 seconds) to avoid spamming the backend
-      'Cache-Control': 'public, max-age=7200, s-maxage=7200, stale-while-revalidate=3600',
+      // Browser & CDN cache: 6h when live data is present, 5m on fallback
+      'Cache-Control': `public, max-age=${maxAge}, s-maxage=${maxAge}, stale-while-revalidate=3600`,
     },
   );
+
+  if (hasLive && edgeCache) {
+    try {
+      const putPromise = edgeCache.put(cacheKey, response.clone());
+      c.executionCtx?.waitUntil(putPromise);
+    } catch {
+      // Ignore when executionCtx is unavailable
+    }
+  }
+
+  return response;
 });
 
 export const onRequest = handle(app);
