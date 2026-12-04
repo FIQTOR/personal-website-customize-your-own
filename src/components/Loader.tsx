@@ -72,7 +72,6 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
   const activeAnims = useRef<Animation[]>([]);
   const colsRef = useRef<HTMLDivElement>(null);
   const ldRef = useRef<HTMLDivElement>(null);
-  const fillRef = useRef<HTMLSpanElement>(null);
   const lblRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
 
@@ -150,8 +149,10 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
     };
 
     const finish = async () => {
-      if (fillRef.current) fillRef.current.style.clipPath = 'inset(0 0% 0 0)';
-      if (ldRef.current) ldRef.current.setAttribute('aria-valuenow', '100');
+      if (ldRef.current) {
+        ldRef.current.style.setProperty('--e', '110%');
+        ldRef.current.setAttribute('aria-valuenow', '100');
+      }
       if (barRef.current) barRef.current.style.transform = 'scaleX(1)';
       await wait(350);
       if (cancelled) return;
@@ -168,7 +169,7 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
       await curtainUp();
     };
 
-    const MIN_DURATION = 1800;
+    const MIN_DURATION = 2000;
     const HOLD_AT = 90;
     const EASING = 0.12;
     let progress = 0;
@@ -181,8 +182,10 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
       progress += (target - progress) * EASING;
       if (target === 100 && progress > 99.5) progress = 100;
 
-      if (fillRef.current) fillRef.current.style.clipPath = `inset(0 ${100 - progress}% 0 0)`;
-      if (ldRef.current) ldRef.current.setAttribute('aria-valuenow', String(Math.round(progress)));
+      if (ldRef.current) {
+        ldRef.current.style.setProperty('--e', `${(progress * 1.1).toFixed(2)}%`);
+        ldRef.current.setAttribute('aria-valuenow', String(Math.round(progress)));
+      }
       if (barRef.current) barRef.current.style.transform = `scaleX(${progress / 100})`;
       if (cancelled) return;
       if (progress >= 100) {
@@ -394,9 +397,11 @@ export function PageShell({ children, onlyHistory = false }: { children: React.R
             aria-valuenow={0}
             style={{ display: 'flex' }}
           >
-            <div className="pt-word" aria-label={BRAND_NAME}>
-              <span className="outline" aria-hidden="true">{BRAND_NAME}</span>
-              <span className="fill" ref={fillRef} aria-hidden="true">{BRAND_NAME}</span>
+            <div className="fiqtor-loader__word" aria-label={BRAND_NAME}>
+              <span className="fiqtor-loader__outline" aria-hidden="true">{BRAND_NAME}</span>
+              <span className="fiqtor-loader__layer fiqtor-loader__ghost fiqtor-loader__ghost--b" aria-hidden="true">{BRAND_NAME}</span>
+              <span className="fiqtor-loader__layer fiqtor-loader__ghost fiqtor-loader__ghost--a" aria-hidden="true">{BRAND_NAME}</span>
+              <span className="fiqtor-loader__layer fiqtor-loader__hard" aria-hidden="true">{BRAND_NAME}</span>
             </div>
           </div>
         ) : null}
