@@ -6,6 +6,29 @@ import type { RawProject } from './site';
 export const rawProjects: RawProject[] = [
   {
     title: {
+      en: "XueMandarin: HSK 1–9 Mandarin Learning Platform",
+      id: "XueMandarin: Platform Belajar Mandarin HSK 1–9",
+    },
+    category: "Web App",
+    description: {
+      en: "A Mandarin learning platform for Indonesian students built on the HSK 3.0 (2025) curriculum across levels 1–9, with 10,981 vocabulary entries, 550 structured lessons and industry tracks. Learning is gated behind login and combines SRS flashcards, hanzi stroke-order tracing with hanzi-writer, listening and speaking tests using Web Speech TTS, XP/streak gamification, leaderboards, and a Midtrans-powered subscription flow. Neo-brutalist UI with smooth motion, dark and light themes, and offline-ready PWA support.",
+      id: "Platform belajar bahasa Mandarin untuk pelajar Indonesia dengan kurikulum HSK 3.0 (2025) level 1–9: 10.981 kosakata, 550 pelajaran terstruktur, dan Industry Tracks. Materi hanya bisa diakses setelah login dan menggabungkan flashcard SRS, latihan urutan goresan hanzi dengan hanzi-writer, test Listening & Speaking berbasis TTS Web Speech, gamifikasi XP/streak, leaderboard, serta langganan via Midtrans. Tampilan neo-brutalist dengan animasi halus, mode gelap & terang, dan dukungan PWA.",
+    },
+    srcImage: "/img/projects/xue-mandarin.webp",
+    images: [
+      "/img/projects/xue-mandarin.webp",
+      "/img/projects/xue-mandarin-dashboard.webp",
+      "/img/projects/xue-mandarin-learn.webp",
+      "/img/projects/xue-mandarin-practice.webp",
+    ],
+    tags: {
+      en: ["EdTech", "Mandarin", "HSK 3.0", "SRS Flashcards", "Gamification", "PWA", "Midtrans"],
+      id: ["EdTech", "Bahasa Mandarin", "HSK 3.0", "Flashcard SRS", "Gamifikasi", "PWA", "Midtrans"],
+    },
+    icons: ["ReactJS", "TypeScript", "TailwindCSS", "Redux", "FramerMotion", "NodeJS", "MySQL"],
+  },
+  {
+    title: {
       en: "Ngalam Fix Pro: Smartphone Repair Platform & Real-Time Tracking",
       id: "Ngalam Fix Pro: Platform Servis HP & Pelacakan Nota Real-Time",
     },
@@ -19,6 +42,9 @@ export const rawProjects: RawProject[] = [
     srcImage: "/img/projects/ngalamfixpro.webp",
     images: [
       "/img/projects/ngalamfixpro.webp",
+      "/img/projects/ngalamfixpro-layanan.webp",
+      "/img/projects/ngalamfixpro-lacak.webp",
+      "/img/projects/ngalamfixpro-pesan.webp",
     ],
     tags: {
       en: ["Web App", "Smartphone Repair", "Live Tracking", "Cost Estimator", "NodeJS", "React", "TailwindCSS"],

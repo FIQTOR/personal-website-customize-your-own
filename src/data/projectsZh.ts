@@ -5,6 +5,11 @@ export interface ProjectZhData {
 }
 
 export const PROJECTS_ZH: Record<string, ProjectZhData> = {
+  "XueMandarin: HSK 1–9 Mandarin Learning Platform": {
+    title: "XueMandarin：HSK 1–9 中文学习平台",
+    desc: "面向印尼学习者的中文学习平台，基于 HSK 3.0（2025）1–9 级课程体系，收录 10,981 个词汇、550 节结构化课程与行业专项路径。课程内容登录后解锁，融合 SRS 间隔复习闪卡、hanzi-writer 汉字笔顺描红、基于 Web Speech TTS 的听说测试、XP 与连续学习打卡、排行榜，以及 Midtrans 订阅支付流程。采用新粗野主义视觉、细腻动效、明暗双主题与 PWA 离线支持。",
+    tags: ["教育科技", "中文学习", "HSK 3.0", "SRS 闪卡", "游戏化", "PWA", "Midtrans"],
+  },
   "Ngalam Fix Pro: Smartphone Repair Platform & Real-Time Tracking": {
     title: "Ngalam Fix Pro: 智能手机维修综合服务与工单实时追踪平台",
     desc: "专为印尼玛琅 Ngalam Fix Pro 打造的手机维修官方服务平台与数字化业务中台。内置透明公开的屏幕（LCD）与电池配件更换费用实时测算器、维修单号实时进度追踪（Live Tracking）系统、合作合伙人与分销商门户，以及面向维修技师的全流程工单管理与自动 PDF 发票生成系统，并深度整合 WhatsApp 咨询与沟通渠道。",

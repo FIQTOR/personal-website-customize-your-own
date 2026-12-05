@@ -10,6 +10,16 @@ export type GalleryCaption = { slug: string; label: { en: string; id: string; zh
 
 /** Ordered captions; the first entry that matches an image is used. */
 export const GALLERY_CAPTIONS: GalleryCaption[] = [
+  { slug: 'xue-mandarin', label: { en: 'Cover', id: 'Sampul', zh: '封面' } },
+  { slug: 'xue-mandarin-dashboard', label: { en: 'Dashboard', id: 'Dasbor', zh: '学习看板' } },
+  { slug: 'xue-mandarin-learn', label: { en: 'Learn & review', id: 'Belajar & review', zh: '学习与复习' } },
+  { slug: 'xue-mandarin-practice', label: { en: 'Stroke practice', id: 'Latihan goresan', zh: '笔顺练习' } },
+
+  { slug: 'ngalamfixpro', label: { en: 'Cover', id: 'Sampul', zh: '封面' } },
+  { slug: 'ngalamfixpro-layanan', label: { en: 'Service catalogue', id: 'Katalog layanan', zh: '服务目录' } },
+  { slug: 'ngalamfixpro-lacak', label: { en: 'Repair tracking', id: 'Lacak servis', zh: '维修进度追踪' } },
+  { slug: 'ngalamfixpro-pesan', label: { en: 'Service booking', id: 'Pesan servis', zh: '在线预约维修' } },
+
   { slug: 'transit-thumbnail', label: { en: 'Cover', id: 'Sampul', zh: '封面' } },
   { slug: 'transit-live-map-dark', label: { en: 'Live map (dark)', id: 'Peta live (gelap)', zh: '实时地图 (暗黑)' } },
   { slug: 'transit-live-map', label: { en: 'Live map', id: 'Peta live', zh: '实时地图' } },
