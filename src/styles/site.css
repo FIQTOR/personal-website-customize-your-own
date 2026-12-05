@@ -184,7 +184,8 @@ html.js .rv.in{opacity:1;translate:none}
 .pc-big .pc-img{flex:1.25;aspect-ratio:auto;min-height:20rem;border-bottom:0;border-right:1px solid var(--line)}
 .pc-img img{width:100%;height:100%;object-fit:cover;transform:scale(1.03) translate(var(--px,0),var(--py,0));transition:transform .8s var(--ease)}
 .card:hover .pc-img img{transform:scale(1.1) translate(var(--px,0),var(--py,0))}
-.pc-n{position:absolute;left:1rem;top:1rem;z-index:1;font-size:.75rem;letter-spacing:.15em;padding:.3rem .7rem;border-radius:999px;background:rgba(8,8,10,.6);backdrop-filter:blur(8px);border:1px solid var(--line)}
+.pc-head{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .75rem}
+.pc-n{display:inline-flex;align-items:center;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;padding:.24rem .65rem;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text)}
 .pc-b{position:relative;padding:1.5rem 1.6rem 1.7rem;display:flex;flex-direction:column;gap:.7rem;flex:1}
 .pc-big .pc-b{flex:1;justify-content:center;padding:2rem}
 .card h3{font-size:clamp(1.3rem,2.4vw,1.9rem);letter-spacing:-.03em;line-height:1.12;padding-right:3rem}
@@ -1575,7 +1576,7 @@ html[data-theme="light"] .gal button:hover,
 html[data-theme="light"] .mq span:hover{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
 
 /* translucent dark chips over images stay dark in both themes (contrast) */
-html[data-theme="light"] .pc-n,
+html[data-theme="light"] .pc-n{background:rgba(10,10,10,.05);border-color:rgba(10,10,10,.14);color:#0a0a0a}
 html[data-theme="light"] .go{background:rgba(255,255,255,.82);border-color:rgba(10,10,10,.14);color:#0a0a0a;backdrop-filter:blur(8px)}
 
 /* form controls on white */

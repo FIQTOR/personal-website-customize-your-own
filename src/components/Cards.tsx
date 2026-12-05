@@ -50,12 +50,14 @@ export function ProjectCard({
     >
       <div className="pc-img">
         <img loading="lazy" decoding="async" src={p.thumb} alt={`${p.title[lang] || p.title.en} — screenshot`} width={1600} height={900} />
-        <span className="pc-n">
-          {pad(i + 1)} · {p.category}
-        </span>
       </div>
       <div className="pc-b">
-        <span className="meta">{p.role[lang] || p.role.en}</span>
+        <div className="pc-head">
+          <span className="pc-n">
+            {pad(i + 1)} · {p.category}
+          </span>
+          <span className="meta">{p.role[lang] || p.role.en}</span>
+        </div>
         <h3>{p.title[lang] || p.title.en}</h3>
         <p>{firstSentence(p.desc[lang] || p.desc.en)}</p>
         <div className="chips">
