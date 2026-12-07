@@ -466,21 +466,21 @@ export const rawProjects: RawProject[] = [
   },
   {
     title: {
-      en: "IARTY Analytics for IG & TikTok",
-      id: "IARTY Analytics untuk IG & TikTok",
+      en: "IARTY Tools: Social Media Analytics (IG, TikTok, Threads & X)",
+      id: "IARTY Tools: Analitik Media Sosial (IG, TikTok, Threads & X)",
     },
     category: "Web App",
     description: {
-      en: "A social media analytics tool I built for Instagram and TikTok that lists which accounts don't follow you back and which you don't follow back. It solves the problem of checking followers manually one by one: users connect their account and get the full list instantly.",
-      id: "Alat analitik media sosial yang saya bangun untuk Instagram dan TikTok yang menampilkan akun mana yang tidak mengikuti balik dan mana yang tidak Anda ikuti balik. Ini menyelesaikan masalah pengecekan pengikut satu per satu secara manual: pengguna menghubungkan akun dan mendapat daftar lengkap seketika.",
+      en: "A privacy-first social media analytics web app I built for Instagram, TikTok, Threads, and X (Twitter) that processes exported ZIP archives 100% client-side in the browser (JSZip) without uploading personal data. It detects unfollowers, non-mutuals, fans, and follower growth over time via native SVG charts, with Demo Mode, bulk actions, CSV/ZIP/PNG export, bilingual EN/ID support, and offline PWA capability.",
+      id: "Aplikasi web analitik media sosial yang saya bangun untuk Instagram, TikTok, Threads, dan X (Twitter) dengan pemrosesan arsip ZIP 100% di sisi klien (browser via JSZip) tanpa mengirim data pribadi ke server. Mendukung deteksi unfollower, non-mutual, fans, grafik pertumbuhan follower SVG native, Demo Mode, aksi massal, ekspor CSV/ZIP/PNG, dwibahasa EN/ID, serta dukungan PWA offline.",
     },
     urlDirect: "https://analytics.iarty.biz.id",
     srcImage: "img/projects/iarty-analytics.webp",
     tags: {
-      en: ["Analytics", "Social Media", "Web App"],
-      id: ["Analitik", "Media Sosial", "Aplikasi Web"],
+      en: ["Analytics", "Privacy-First", "Client-Side ZIP", "Social Media", "PWA"],
+      id: ["Analitik", "Privasi Terjaga", "ZIP Client-Side", "Media Sosial", "PWA"],
     },
-    icons: ["Next.js", "Tailwind CSS", "TypeScript", "Vercel"],
+    icons: ["React", "TypeScript", "Vite", "Tailwind CSS", "Vercel"],
   },
   {
     title: {
