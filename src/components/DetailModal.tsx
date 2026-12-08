@@ -5,7 +5,6 @@ import { useCatalog, useLanguage } from '../lib/catalog';
 import { Chip } from './Cards';
 import { pad, formatPublished } from '../lib/utils';
 import { ICONS } from '../lib/utils.tsx';
-import { hasCaseStudy } from '../config/Seo';
 
 /* =====================================================================
    Detail modal (project / certificate) + image lightbox.
