@@ -450,7 +450,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     ctrlRef.current?.abort();
     ctrlRef.current = null;
     setPending(false);
-    setMsgs([{ id: nextId.current++, who: 'b', text: GREETING[lang] }]);
+    setMsgs([greeting()]);
   };
 
   return (

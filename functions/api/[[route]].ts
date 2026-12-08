@@ -14,7 +14,7 @@ import {
   RESUME,
   SOCIAL_LINKS,
 } from '../../src/config/Identity';
-import { projects as rawProjects } from '../../src/data/projects';
+import { rawProjects } from '../../src/data/projects';
 
 export interface Env {
   GEMINI_API_KEY?: string;
