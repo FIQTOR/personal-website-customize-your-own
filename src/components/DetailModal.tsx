@@ -206,11 +206,9 @@ export function DetailModal() {
                       summary and stops. `close()` runs first so the dialog is
                       not still mounted on top of the page it navigates to.
                      */}
-                    {hasCaseStudy(p.id) && (
-                      <Link className="cta" to={`/projects/${p.id}`} onClick={() => close()}>
-                        {t('Read the full case study', 'Baca studi kasus lengkap', '阅读完整案例研究')} <span dangerouslySetInnerHTML={{ __html: ICONS.open }} />
-                      </Link>
-                    )}
+                    <Link className="cta" to={`/projects/${p.id}`} onClick={() => close()}>
+                      {t('Read the full case study', 'Baca studi kasus lengkap', '阅读完整案例研究')} <span dangerouslySetInnerHTML={{ __html: ICONS.open }} />
+                    </Link>
                     {p.url ? (
                       <a className="cta" href={p.url} target="_blank" rel="noopener">
                         {t('Open live project', 'Buka proyek', '打开线上项目')} <span dangerouslySetInnerHTML={{ __html: ICONS.open }} />
