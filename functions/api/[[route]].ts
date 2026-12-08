@@ -151,11 +151,12 @@ app.post('/v1/ai/generate', async (c) => {
     return c.json({ status: 'failed', text: 'Invalid JSON request' }, 400);
   }
 
-  let { input, history = [], file, lang } = body as {
+  let { input, history = [], file, lang, currentPath } = body as {
     input?: string;
     history?: Array<{ role?: string; parts?: Array<{ text?: string } | string> }>;
     file?: { data?: string; mimeType?: string };
     lang?: string;
+    currentPath?: string;
   };
   input = typeof input === 'string' ? input.trim().substring(0, 1200) : '';
 
@@ -219,21 +220,24 @@ app.post('/v1/ai/generate', async (c) => {
     },
   ];
 
-  if (lang) {
+  if (lang || currentPath) {
+    const langNote = lang
+      ? `The visitor's current website language is '${lang}'. Respond in ${
+          lang === 'zh' ? 'Simplified Chinese (简体中文)' : lang === 'id' ? 'Bahasa Indonesia' : 'English'
+        }.`
+      : '';
+    const pathNote =
+      typeof currentPath === 'string' && currentPath.startsWith('/')
+        ? ` The visitor is currently viewing route '${currentPath.slice(0, 120)}'.`
+        : '';
     contents.push(
       {
         role: 'user',
-        parts: [
-          {
-            text: `[System note: The visitor's current website language is '${lang}'. Respond in ${
-              lang === 'zh' ? 'Simplified Chinese (简体中文)' : lang === 'id' ? 'Bahasa Indonesia' : 'English'
-            }.]`,
-          },
-        ],
+        parts: [{ text: `[System note: ${langNote}${pathNote}]` }],
       },
       {
         role: 'model',
-        parts: [{ text: 'Understood, I will match this language preference.' }],
+        parts: [{ text: 'Understood, I will use this context and language preference.' }],
       },
     );
   }

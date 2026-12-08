@@ -276,7 +276,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       // turn already produced an answer (redirect / streamed text).
       let handled = false;
       try {
-        const res = await openStream(JSON.stringify({ input: q, history, lang }), ctrl.signal);
+        const res = await openStream(JSON.stringify({ input: q, history, lang, currentPath: location.pathname }), ctrl.signal);
         if (!res.ok || !res.body) {
           // 429 (rate limit / daily quota) is a real, explainable answer from
           // the backend: its JSON body says which limit was hit. Showing the
@@ -441,10 +441,17 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ open, available, openChat, toggle }), [open, available, openChat, toggle]);
   const suggestions =
     lang === 'zh'
-      ? ['你能开发什么？', '展示项目案例', '如何联系你？']
+      ? ['你能开发什么？', '展示项目案例', '经历与简历', '如何联系你？']
       : lang === 'en'
-      ? ['What can you build?', 'Show me projects', 'How do I contact you?']
-      : ['Bisa buat apa saja?', 'Lihat proyek', 'Cara menghubungi'];
+      ? ['What can you build?', 'Show me projects', 'Experience & CV', 'How do I contact you?']
+      : ['Bisa buat apa saja?', 'Lihat proyek', 'Pengalaman & CV', 'Cara menghubungi'];
+
+  const resetChat = () => {
+    ctrlRef.current?.abort();
+    ctrlRef.current = null;
+    setPending(false);
+    setMsgs([{ id: nextId.current++, who: 'b', text: GREETING[lang] }]);
+  };
 
   return (
     <Ctx.Provider value={value}>
@@ -470,14 +477,30 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             <div className="ch-h">
               <i />
               {lang === 'zh' ? 'AI 智能助手' : lang === 'en' ? 'AI assistant' : 'Asisten AI'}
-              <button type="button" aria-label={lang === 'zh' ? '关闭' : lang === 'en' ? 'Close' : 'Tutup'} onClick={() => openChat(false)}>
+              {msgs.length > 1 && (
+                <button
+                  type="button"
+                  title={lang === 'zh' ? '重置对话' : lang === 'en' ? 'Reset chat' : 'Reset chat'}
+                  aria-label={lang === 'zh' ? '重置对话' : lang === 'en' ? 'Reset chat' : 'Reset chat'}
+                  onClick={resetChat}
+                  style={{ marginLeft: 'auto', fontSize: '.95rem' }}
+                >
+                  ↺
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label={lang === 'zh' ? '关闭' : lang === 'en' ? 'Close' : 'Tutup'}
+                onClick={() => openChat(false)}
+                style={msgs.length > 1 ? { marginLeft: 0 } : undefined}
+              >
                 ×
               </button>
             </div>
             <div className="ch-b" ref={bodyRef} aria-live="polite">
               {msgs.map((m) => (
                 <div className={'msg ' + m.who + (m.error ? ' err' : '')} key={m.id} style={{ whiteSpace: 'pre-wrap' }}>
-                  {m.text || (m.who === 'b' && pending ? <PendingDots /> : null)}
+                  {m.text ? renderRichText(m.text, navigate, () => openChat(false)) : m.who === 'b' && pending ? <PendingDots /> : null}
                 </div>
               ))}
             </div>
@@ -515,6 +538,44 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       )}
     </Ctx.Provider>
   );
+}
+
+function renderRichText(text: string, navigate: (to: string) => void, close: () => void): ReactNode[] {
+  const tokenRe = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|\/[^\s)]*)\)|\*\*([^*]+)\*\*/g;
+  const out: ReactNode[] = [];
+  let last = 0;
+  let k = 0;
+  for (const m of text.matchAll(tokenRe)) {
+    const idx = m.index ?? 0;
+    if (idx > last) out.push(text.slice(last, idx));
+    if (m[1] && m[2]) {
+      const href = m[2];
+      const isInternal = href.startsWith('/');
+      out.push(
+        <a
+          key={k++}
+          href={href}
+          target={isInternal ? undefined : '_blank'}
+          rel={isInternal ? undefined : 'noopener noreferrer'}
+          style={{ textDecoration: 'underline', color: 'inherit' }}
+          onClick={(e) => {
+            if (isInternal) {
+              e.preventDefault();
+              close();
+              navigate(href);
+            }
+          }}
+        >
+          {m[1]}
+        </a>,
+      );
+    } else if (m[3]) {
+      out.push(<strong key={k++}>{m[3]}</strong>);
+    }
+    last = idx + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
 }
 
 function PendingDots() {
