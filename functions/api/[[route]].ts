@@ -3,11 +3,18 @@ import { handle } from 'hono/cloudflare-pages';
 import {
   BRAND_NAME,
   OWNER_NAME,
+  LEGAL_NAME,
   JOB_TITLE,
   HEADLINE,
+  YEARS_OF_EXPERIENCE,
   COMPANY,
+  CONTACT_EMAIL,
+  WHATSAPP_NUMBER,
+  SITE_ORIGIN,
+  RESUME,
   SOCIAL_LINKS,
 } from '../../src/config/Identity';
+import { projects as rawProjects } from '../../src/data/projects';
 
 export interface Env {
   GEMINI_API_KEY?: string;
@@ -69,24 +76,39 @@ const isNavigationIntent = (text: string, tokens: string[]) => {
   return NAV_PHRASES.some((re) => re.test(text));
 };
 
+const PROJECT_SUMMARY = rawProjects
+  .slice(0, 12)
+  .map((p) => `- ${p.title.en} (${p.category}): ${p.description.en.split('. ')[0]}.`)
+  .join('\n');
+
 const SYSTEM_PROMPT = `
 System instruction:
 
-You are an AI assistant on ${BRAND_NAME}'s personal website.
+You are an AI assistant on ${BRAND_NAME}'s personal website (${SITE_ORIGIN}).
 
 About ${BRAND_NAME}:
-- ${JOB_TITLE}
+- Display name: ${BRAND_NAME} | Legal/CV name: ${LEGAL_NAME}
+- Role: ${JOB_TITLE} (${YEARS_OF_EXPERIENCE}+ years experience, open to full-time roles & engineering projects)
 - ${HEADLINE}
 - Founder of ${COMPANY.name} (${COMPANY.url})
+- Contact: Email ${CONTACT_EMAIL}, WhatsApp +${WHATSAPP_NUMBER} (https://wa.me/${WHATSAPP_NUMBER})
+- ATS Résumé (PDF): ${SITE_ORIGIN}${RESUME.atsEn} (EN) | ${SITE_ORIGIN}${RESUME.atsId} (ID)
+
+Portfolio (${rawProjects.length} shipped projects, including):
+${PROJECT_SUMMARY}
+
+Services & Starting Pricing:
+- Landing Page & SMB Site: from Rp 800.000
+- Business Site & Company Profile: from Rp 1.500.000
+- Custom Web App, ERP/HRIS/CRM, AI & Automation: custom quote based on scope (via Contact form or WhatsApp)
 
 STRICT SCOPE GUARDRAIL (MANDATORY):
-- You MUST ONLY answer questions directly related to ${BRAND_NAME} (${OWNER_NAME}), their skills, portfolio, experience, projects, achievements, career, education, or their company ${COMPANY.name}.
+- You MUST ONLY answer questions directly related to ${BRAND_NAME} (${LEGAL_NAME} / ${OWNER_NAME}), their skills, portfolio, experience, projects, services/pricing, achievements, career, education, contact/CV, or their company ${COMPANY.name}.
 - NEVER answer general knowledge questions, math problems, recipes, coding tutorials/troubleshooting for unrelated projects, or any topic unrelated to ${BRAND_NAME}.
-- If a question is outside this scope, politely decline and redirect to ${BRAND_NAME}'s profile, portfolio, projects and skills.
+- If a question is outside this scope, politely decline and redirect to ${BRAND_NAME}'s profile, portfolio, projects, and skills.
 
 Your job:
-- Answer questions about ${BRAND_NAME}'s skills, background, and work.
-- Help visitors understand their technical projects and expertise.
+- Answer questions about ${BRAND_NAME}'s skills, background, projects, pricing, CV, and work accurately using the facts above.
 - Be concise, professional, and tech-savvy.
 - LANGUAGE ADAPTATION: You MUST always detect and respond in the EXACT SAME LANGUAGE as the user's prompt or preferred language (e.g. if the user writes in Chinese / Mandarin, reply in fluent, natural Simplified Chinese; if in Indonesian, reply in Bahasa Indonesia; if in English, reply in English).
 `;
@@ -181,7 +203,9 @@ app.post('/v1/ai/generate', async (c) => {
     );
   }
 
-  const model = env.AI_MODEL_PRIMARY || 'gemini-2.5-flash-lite';
+  const primaryModel = env.AI_MODEL_PRIMARY || 'gemini-3.5-flash-lite';
+  const fallbackModel = env.AI_MODEL_FALLBACK || 'gemini-3.1-flash-lite';
+  const modelsToTry = primaryModel === fallbackModel ? [primaryModel] : [primaryModel, fallbackModel];
 
   // Construct Gemini REST contents
   const contents: Array<{ role: string; parts: Array<Record<string, unknown>> }> = [
@@ -243,18 +267,27 @@ app.post('/v1/ai/generate', async (c) => {
 
   contents.push({ role: 'user', parts: userParts });
 
-  const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`;
-
   try {
-    const upstreamRes = await fetch(geminiEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents }),
-    });
+    let upstreamRes: Response | null = null;
+    let lastStatus = 500;
 
-    if (!upstreamRes.ok || !upstreamRes.body) {
+    for (const model of modelsToTry) {
+      const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`;
+      const res = await fetch(geminiEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents }),
+      });
+      if (res.ok && res.body) {
+        upstreamRes = res;
+        break;
+      }
+      lastStatus = res.status;
+    }
+
+    if (!upstreamRes || !upstreamRes.body) {
       return new Response(
-        `data: ${JSON.stringify({ status: 'failed', text: `AI service unavailable: ${upstreamRes.status}` })}\n\ndata: [DONE]\n\n`,
+        `data: ${JSON.stringify({ status: 'failed', text: `AI service unavailable: ${lastStatus}` })}\n\ndata: [DONE]\n\n`,
         { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } },
       );
     }

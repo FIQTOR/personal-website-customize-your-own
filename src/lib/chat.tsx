@@ -101,9 +101,9 @@ const FALLBACK: [RegExp, { en: string; id: string; zh: string }][] = [
   [
     /project|proyek|portfolio|karya|portofolio|项目|作品|案例/i,
     {
-      en: 'There are 35+ projects on the Projects page — filter by category or search a tech name.',
-      id: 'Ada 35+ proyek di halaman Projects, silakan filter per kategori atau cari nama teknologi.',
-      zh: '“项目”页面展示了 35+ 个精选实战交付项目 — 支持按业务类型筛选或按技术关键词搜索。',
+      en: 'There are 40 shipped projects on the Projects page — filter by category or search a tech name.',
+      id: 'Ada 40 proyek di halaman Projects, silakan filter per kategori atau cari nama teknologi.',
+      zh: '“项目”页面展示了 40 个精选实战交付项目 — 支持按业务类型筛选或按技术关键词搜索。',
     },
   ],
   [
