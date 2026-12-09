@@ -511,7 +511,6 @@ const baseGraph = (cfg: SeoConfig) => {
         bestRating: 5,
         worstRating: 1,
         reviewCount: HOME_REVIEW_COUNT,
-        itemReviewed: { '@id': orgId },
       },
     },
     {
