@@ -35,8 +35,8 @@ export function Logo({
       src={MARK_SRC}
       width={size}
       height={size}
-      alt={title ?? ''}
-      aria-hidden={title ? undefined : true}
+      alt={title ?? 'FIQTOR Brand Mark'}
+      aria-hidden={title ? undefined : undefined}
       decoding="async"
       draggable={false}
     />

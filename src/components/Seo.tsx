@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import {
   buildSeoConfig,
   buildJsonLd,
@@ -12,8 +11,8 @@ import {
 
 /**
  * Runtime <head> management for SPA navigation. The build-time plugin bakes
- * the same tags into every prerendered route, so a hard refresh is correct
- * even before React hydrates; this component keeps them in sync afterwards.
+ * the initial tags into every prerendered route; this component updates those
+ * existing tags in place on route changes so there are never duplicate nodes.
  */
 const cfg = buildSeoConfig({
   VITE_DOMAIN: import.meta.env.VITE_DOMAIN,
@@ -33,68 +32,93 @@ const NOT_FOUND: RouteSeo = {
   noindex: true,
 };
 
+function upsertMeta(selector: string, attrs: Record<string, string>) {
+  let el = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    document.head.appendChild(el);
+  }
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+}
+
+function upsertLink(selector: string, attrs: Record<string, string>) {
+  let el = document.head.querySelector<HTMLLinkElement>(selector);
+  if (!el) {
+    el = document.createElement('link');
+    document.head.appendChild(el);
+  }
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+}
+
 export function Seo() {
   const { pathname } = useLocation();
   const route = routeByPath(pathname) ?? NOT_FOUND;
   const canonical = canonicalFor(cfg, route.path);
 
   useEffect(() => {
-    const selectors = [
-      'meta[name="description"]:not([data-rh])',
-      'meta[name="keywords"]:not([data-rh])',
-      'meta[name="robots"]:not([data-rh])',
-      'link[rel="canonical"]:not([data-rh])',
-      'link[rel="alternate"][hreflang="x-default"]:not([data-rh])',
-      'meta[property^="og:"]:not([data-rh])',
-      'meta[name^="twitter:"]:not([data-rh])',
-      'script[type="application/ld+json"]:not([data-rh])',
-    ];
-    document.head.querySelectorAll(selectors.join(',')).forEach((el) => el.remove());
-  }, [pathname]);
+    document.title = route.title;
+    upsertMeta('meta[name="description"]', { name: 'description', content: route.description });
+    upsertMeta('meta[name="keywords"]', { name: 'keywords', content: route.keywords.join(', ') });
+    upsertMeta('meta[name="robots"]', {
+      name: 'robots',
+      content: route.noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large',
+    });
+    if (cfg.googleSiteVerification) {
+      upsertMeta('meta[name="google-site-verification"]', {
+        name: 'google-site-verification',
+        content: cfg.googleSiteVerification,
+      });
+    }
 
-  return (
-    <Helmet>
-      <html lang="en" />
-      <title>{route.title}</title>
-      <meta name="description" content={route.description} />
-      <meta name="keywords" content={route.keywords.join(', ')} />
-      {cfg.googleSiteVerification && (
-        <meta name="google-site-verification" content={cfg.googleSiteVerification} />
-      )}
-      <link rel="canonical" href={canonical} />
-      <meta name="robots" content={route.noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
+    upsertLink('link[rel="canonical"]', { rel: 'canonical', href: canonical });
+    upsertLink('link[rel="alternate"][hreflang="x-default"]', {
+      rel: 'alternate',
+      hreflang: 'x-default',
+      href: canonical,
+    });
 
-      {/* The language is a query parameter, not a separate URL document
-          (`/id/...` does not exist), so the only hreflang the site can honour
-          is `x-default`. Emitting an `id` alternate that resolves to the same
-          English document is a contradiction and Search Console reports it as
-          "Duplicate hreflang" / "Return tag does not match" — the correct
-          signal for a single-document site is simply to omit it. */}
-      <link rel="alternate" hrefLang="x-default" href={canonical} />
+    upsertMeta('meta[property="og:type"]', {
+      property: 'og:type',
+      content: route.path === '/' ? 'profile' : 'website',
+    });
+    upsertMeta('meta[property="og:site_name"]', { property: 'og:site_name', content: cfg.brand });
+    upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonical });
+    upsertMeta('meta[property="og:title"]', { property: 'og:title', content: route.title });
+    upsertMeta('meta[property="og:description"]', { property: 'og:description', content: route.description });
+    upsertMeta('meta[property="og:image"]', { property: 'og:image', content: cfg.origin + cfg.image.url });
+    upsertMeta('meta[property="og:image:secure_url"]', {
+      property: 'og:image:secure_url',
+      content: cfg.origin + cfg.image.url,
+    });
+    upsertMeta('meta[property="og:image:type"]', { property: 'og:image:type', content: cfg.image.type });
+    upsertMeta('meta[property="og:image:width"]', {
+      property: 'og:image:width',
+      content: String(cfg.image.width),
+    });
+    upsertMeta('meta[property="og:image:height"]', {
+      property: 'og:image:height',
+      content: String(cfg.image.height),
+    });
+    upsertMeta('meta[property="og:image:alt"]', { property: 'og:image:alt', content: cfg.image.alt });
 
-      <meta property="og:type" content={route.path === '/' ? 'profile' : 'website'} />
-      <meta property="og:site_name" content={cfg.brand} />
-      <meta property="og:url" content={canonical} />
-      <meta property="og:title" content={route.title} />
-      <meta property="og:description" content={route.description} />
-      <meta property="og:image" content={cfg.origin + cfg.image.url} />
-      <meta property="og:image:secure_url" content={cfg.origin + cfg.image.url} />
-      <meta property="og:image:type" content={cfg.image.type} />
-      <meta property="og:image:width" content={String(cfg.image.width)} />
-      <meta property="og:image:height" content={String(cfg.image.height)} />
-      <meta property="og:image:alt" content={cfg.image.alt} />
+    upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' });
+    upsertMeta('meta[name="twitter:site"]', { name: 'twitter:site', content: cfg.twitter });
+    upsertMeta('meta[name="twitter:creator"]', { name: 'twitter:creator', content: cfg.twitter });
+    upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: route.title });
+    upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: route.description });
+    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: cfg.origin + cfg.image.url });
+    upsertMeta('meta[name="twitter:image:alt"]', { name: 'twitter:image:alt', content: cfg.image.alt });
 
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:site" content={cfg.twitter} />
-      <meta name="twitter:creator" content={cfg.twitter} />
-      <meta name="twitter:title" content={route.title} />
-      <meta name="twitter:description" content={route.description} />
-      <meta name="twitter:image" content={cfg.origin + cfg.image.url} />
-      <meta name="twitter:image:alt" content={cfg.image.alt} />
+    let ld = document.head.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
+    if (!ld) {
+      ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      document.head.appendChild(ld);
+    }
+    ld.textContent = JSON.stringify(buildJsonLd(cfg, route));
+  }, [route, canonical]);
 
-      <script type="application/ld+json">{JSON.stringify(buildJsonLd(cfg, route))}</script>
-    </Helmet>
-  );
+  return null;
 }
 
 /** Absolute URL helper shared by the UI (e.g. share buttons). */
