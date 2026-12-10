@@ -39,7 +39,7 @@ const SOCIAL_FALLBACK: Social = {
     following: 29,
     likes: 136800,
     videoCount: 44,
-    avatar: 'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/4ea3bc439aaa344a04d181b0db357515~tplv-tiktokx-cropcenter:100:100.jpeg?dr=9640&refresh_token=a7e98a5a&x-expires=1795676400&x-signature=LpeYgQ4j8%2Boetp%2B6B1UPSb%2FHMik%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5',
+    avatar: '/img/tiktok-avatar.webp',
     nickname: 'fiqtor dev',
   },
   instagram: {
@@ -142,7 +142,7 @@ function CryptoPanel() {
         {COIN_META.slice(0, 2).map((c) => (
           <div className="lv" key={c.key}>
             <div className="lv-h">
-              <img src={c.icon} alt="" width={18} height={18} style={{ width: '1.1rem', height: '1.1rem', borderRadius: '50%' }} />
+              <img src={c.icon} alt={`${c.name} icon`} width={18} height={18} loading="lazy" style={{ width: '1.1rem', height: '1.1rem', borderRadius: '50%' }} />
               {c.name}
             </div>
             {done ? (
@@ -167,7 +167,7 @@ function CryptoPanel() {
         return (
           <div className="lv" key={meta.key}>
             <div className="lv-h">
-              <img src={meta.icon} alt="" width={18} height={18} style={{ width: '1.1rem', height: '1.1rem', borderRadius: '50%' }} />
+              <img src={meta.icon} alt={`${meta.name} icon`} width={18} height={18} loading="lazy" style={{ width: '1.1rem', height: '1.1rem', borderRadius: '50%' }} />
               {meta.name}
             </div>
             <b>{usd(coin.rate)}</b>
@@ -216,6 +216,9 @@ function SocialPanel() {
             <img
               src={social.tiktok.avatar}
               alt="TikTok Avatar"
+              width={22}
+              height={22}
+              loading="lazy"
               style={{ width: 22, height: 22, borderRadius: '50%', objectFit: 'cover' }}
               onError={(e) => {
                 // If avatar URL expires, fallback to icon cleanly

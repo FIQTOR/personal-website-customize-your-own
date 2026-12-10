@@ -229,7 +229,7 @@ function Testimonials() {
                 <div className="ts-h">
                   <img
                     src={x.img}
-                    alt=""
+                    alt={x.role[lang] || x.role.en}
                     width={56}
                     height={56}
                     loading="lazy"

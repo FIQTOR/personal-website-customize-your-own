@@ -414,7 +414,7 @@ export function Hero({ started }: { started: boolean }) {
             className="hsb-hub"
             title={`${S.company.name}: ${S.company.url}`}
           >
-            <img src={S.company.image} alt="" width={18} height={18} className="hsb-hub-img" />
+            <img src={S.company.image} alt={`${S.company.name} logo`} width={18} height={18} loading="lazy" className="hsb-hub-img" />
             <span>{S.company.name}</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M7 17L17 7M7 7h10v10" />

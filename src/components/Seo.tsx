@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -36,6 +37,20 @@ export function Seo() {
   const { pathname } = useLocation();
   const route = routeByPath(pathname) ?? NOT_FOUND;
   const canonical = canonicalFor(cfg, route.path);
+
+  useEffect(() => {
+    const selectors = [
+      'meta[name="description"]:not([data-rh])',
+      'meta[name="keywords"]:not([data-rh])',
+      'meta[name="robots"]:not([data-rh])',
+      'link[rel="canonical"]:not([data-rh])',
+      'link[rel="alternate"][hreflang="x-default"]:not([data-rh])',
+      'meta[property^="og:"]:not([data-rh])',
+      'meta[name^="twitter:"]:not([data-rh])',
+      'script[type="application/ld+json"]:not([data-rh])',
+    ];
+    document.head.querySelectorAll(selectors.join(',')).forEach((el) => el.remove());
+  }, [pathname]);
 
   return (
     <Helmet>

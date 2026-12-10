@@ -24,13 +24,31 @@ export function LanguageSwitch() {
   const { lang, setLang } = useLanguage();
   return (
     <div className="lang-sw" role="group" aria-label="Language / Bahasa / 语言">
-      <button type="button" className={lang === 'en' ? 'on' : ''} aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
+      <button
+        type="button"
+        className={lang === 'en' ? 'on' : ''}
+        aria-pressed={lang === 'en'}
+        aria-label="Switch language to English"
+        onClick={() => setLang('en')}
+      >
         EN
       </button>
-      <button type="button" className={lang === 'id' ? 'on' : ''} aria-pressed={lang === 'id'} onClick={() => setLang('id')}>
+      <button
+        type="button"
+        className={lang === 'id' ? 'on' : ''}
+        aria-pressed={lang === 'id'}
+        aria-label="Ganti bahasa ke Indonesia"
+        onClick={() => setLang('id')}
+      >
         ID
       </button>
-      <button type="button" className={lang === 'zh' ? 'on' : ''} aria-pressed={lang === 'zh'} onClick={() => setLang('zh')}>
+      <button
+        type="button"
+        className={lang === 'zh' ? 'on' : ''}
+        aria-pressed={lang === 'zh'}
+        aria-label="切换至中文"
+        onClick={() => setLang('zh')}
+      >
         中文
       </button>
     </div>

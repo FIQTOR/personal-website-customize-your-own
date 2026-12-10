@@ -85,7 +85,7 @@ export const ROUTES: RouteSeo[] = [
     label: 'Home',
     crumb: 'Home',
     title: `${BRAND_NAME} | AI & Software Engineer, Full Stack Developer`,
-    description: `${BRAND_NAME} is an AI and software engineer from ${COUNTRY} with ${YEARS_OF_EXPERIENCE}+ years of experience building full stack web apps, AI automation, and business systems. ${S.projects.length} shipped projects, ${S.certs.reduce((n, c) => n + c.count, 0)} certificates.`,
+    description: `${BRAND_NAME} is an AI and software engineer from ${COUNTRY} with ${YEARS_OF_EXPERIENCE}+ years of experience shipping ${S.projects.length} full stack web apps, AI automation, and business systems.`,
     keywords: [`${BRAND_NAME}`, `${BRAND_NAME} portfolio`, `AI engineer ${COUNTRY}`, 'full stack developer portfolio', `hire software engineer ${COUNTRY}`],
     priority: '1.0',
     changefreq: 'weekly',
@@ -453,7 +453,6 @@ const baseGraph = (cfg: SeoConfig) => {
   // Reviews describe the business, and the aggregate rating must name the very
   // same subject — otherwise the two blocks describe different things and the
   // rating is dropped by the validator.
-  const orgId = `${origin}/#organization`;
   return [
     {
       '@type': 'WebSite',
