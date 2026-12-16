@@ -25,15 +25,15 @@ of plain TypeScript files.
 
 | | Feature |
 | --- | --- |
-| 🎨 **Distinctive design** | Dark canvas, dot grid, oversized typography, one-click **monochrome light theme** |
-| ✨ **Motion system** | GSAP hero intro, column-curtain page transitions, scroll reveals, magnetic buttons, interactive dot portrait — all respect `prefers-reduced-motion` |
-| 🌍 **Trilingual (EN / ID / ZH)** | Every string is localized across English, Indonesian, and Simplified Chinese; a language switch in the navbar and `<head>` `hreflang` |
-| 🗂️ **Real content catalogue** | 40 projects, 30 certificates (49 credential items), 4 career roles, 9-currency dynamic price converter — filterable, searchable, with a detail modal + gallery lightbox |
-| 🔌 **Live integrations** | AI assistant (SSE streaming), contact form (reCAPTCHA), GitHub contributions, WakaTime, crypto prices, social stats — each **degrades gracefully** if the backend is down |
-| 🔎 **SEO · AEO · GEO** | Per-route static HTML, `sitemap.xml`, `robots.txt`, JSON-LD (`Person`, `FAQPage`, `HowTo`, `ItemList`…), `llms.txt` / `llms-full.txt` |
-| 📱 **Mobile-audited** | 320–430px safe, bottom-sheet modals, iOS-safe inputs, ≥2.9rem tap targets |
-| ⚡ **Fast** | Vite 8, route-level lazy loading, code-split vendors, lazy images with explicit dimensions |
-| 🚀 **Deploy anywhere** | Ready-made configs for **Cloudflare Pages**, **Vercel**, or any static host |
+| **Distinctive design** | Dark canvas, dot grid, oversized typography, one-click **monochrome light theme** |
+| **Motion system** | GSAP hero intro, column-curtain page transitions, scroll reveals, magnetic buttons, interactive dot portrait — all respect `prefers-reduced-motion` |
+| **Trilingual (EN / ID / ZH)** | Every string is localized across English, Indonesian, and Simplified Chinese; a language switch in the navbar and `<head>` `hreflang` |
+| **Real content catalogue** | 40 projects, 30 certificates (49 credential items), 4 career roles, 9-currency dynamic price converter — filterable, searchable, with a detail modal + gallery lightbox |
+| **Live integrations** | AI assistant (SSE streaming), contact form (reCAPTCHA), GitHub contributions, WakaTime, crypto prices, social stats — each **degrades gracefully** if the backend is down |
+| **SEO · AEO · GEO** | Per-route static HTML, `sitemap.xml`, `robots.txt`, JSON-LD (`Person`, `FAQPage`, `HowTo`, `ItemList`…), `llms.txt` / `llms-full.txt` |
+| **Mobile-audited** | 320–430px safe, bottom-sheet modals, iOS-safe inputs, ≥2.9rem tap targets |
+| **Fast** | Vite 8, route-level lazy loading, code-split vendors, lazy images with explicit dimensions |
+| **Deploy anywhere** | Ready-made configs for **Cloudflare Pages**, **Vercel**, or any static host |
 
 ---
 
@@ -73,7 +73,7 @@ npm run dev                  # → http://localhost:5173
 
 > Everything below is **content only** — you never have to touch components or CSS to rebrand.
 
-### 1 · Identity — `src/config/Identity.ts` ⭐ start here
+### 1 · Identity — `src/config/Identity.ts` start here
 
 The single source of truth for who the site is about. Set your name, brand, role, headline,
 contact details, socials, timezone, résumé paths, company, and portrait.
@@ -101,7 +101,7 @@ export const PORTRAIT_IMAGE = '/icon.webp';    // replace public/icon.webp
 | `galleryLabels.ts` | Screenshot captions |
 | `portrait.ts` | Hero dot-matrix interactive face particles (`PORTRAIT: { w, h, d: [[x, y, size], ...] }`) |
 
-> 💡 **Customizing Hero Dot Face (`portrait.ts`):**  
+> **Customizing Hero Dot Face (`portrait.ts`):**
 > Mengubah visual dot-matrix wajah di hero section jauh lebih cepat dan rapi jika menggunakan **Claude / AI**. Unggah foto portrait diri dengan kontras jelas, lalu minta Claude membuat array dot matrix `[x, y, size]` yang sesuai dengan interface `PortraitData` di `src/data/portrait.ts`.
 
 **Images** go in `public/img/{projects,career,certificate,cryptocurrency,testimonials}/`
@@ -128,7 +128,7 @@ whole site by editing those variables — no build step, no Tailwind config.
 | `VITE_RECAPTCHA_SITE_KEY` | Empty = reCAPTCHA widget off |
 | `VITE_GA_ID` | GA4 measurement ID override (falls back to `GA_MEASUREMENT_ID` in `Identity.ts`) |
 
-> ⚠️ **`VITE_*` values are embedded in the public bundle.** Never put secrets there — API keys,
+> **`VITE_*` values are embedded in the public bundle.** Never put secrets there — API keys,
 > tokens, and private credentials belong on the backend.
 
 ### 6 · Before you publish — checklist
@@ -187,7 +187,7 @@ src/
   pages/                         # one file per route
 ```
 
-The `★` files are the ones you'll edit most — identity, content, and metadata.
+The `` files are the ones you'll edit most — identity, content, and metadata.
 
 ---
 
@@ -328,12 +328,12 @@ and the diff reviewable. Fork it and add a blog route if you need one.
 Built by [FIQTOR](https://fiqtor.pages.dev). Released under the **MIT License** — free to use,
 modify, and ship, including commercially. See [LICENSE](./LICENSE).
 
-If this template helped you, a ⭐ on the repo is appreciated. Remove the `LICENSE`/attribution
+If this template helped you, a on the repo is appreciated. Remove the `LICENSE`/attribution
 only if your fork's license allows it — MIT requires keeping the copyright notice.
 
 ---
 
-## ☕ Support Developer
+## Support Developer
 
 If you find this project helpful, consider supporting the developer:
 
