@@ -29,6 +29,41 @@ export interface Env {
 
 const app = new Hono<{ Bindings: Env }>().basePath('/api');
 
+// Global security headers for all API responses
+app.use('*', async (c, next) => {
+  await next();
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+});
+
+// Global error handler — avoid leaking internal stack/messages
+app.onError((err, c) => {
+  console.error('[API Error]', err);
+  return c.json({ status: 'error', message: 'Internal server error' }, 500);
+});
+
+// Lightweight per-isolate IP rate limiter for AI endpoint (12 req / 60s)
+const AI_RATE_LIMIT_WINDOW_MS = 60_000;
+const AI_RATE_LIMIT_MAX = 12;
+const aiRateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+const checkAiRateLimit = (ip: string): boolean => {
+  const now = Date.now();
+  if (aiRateBuckets.size > 500) {
+    for (const [k, v] of aiRateBuckets) {
+      if (now > v.resetAt) aiRateBuckets.delete(k);
+    }
+  }
+  const bucket = aiRateBuckets.get(ip);
+  if (!bucket || now > bucket.resetAt) {
+    aiRateBuckets.set(ip, { count: 1, resetAt: now + AI_RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (bucket.count >= AI_RATE_LIMIT_MAX) return false;
+  bucket.count += 1;
+  return true;
+};
+
 // Health check
 app.get('/health', (c) => c.json({ status: 'ok', timestamp: Date.now() }));
 
@@ -123,8 +158,12 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 const MAX_BASE64_LENGTH = 10 * 1024 * 1024; // ~7.5MB decoded
+const MAX_REQUEST_BYTES = 12 * 1024 * 1024; // 12MB JSON cap
+const MAX_HISTORY_TEXT_LEN = 1200;
 
 app.post('/v1/ai/generate', async (c) => {
+  c.header('Cache-Control', 'no-store');
+
   const origin = c.req.header('origin');
   if (origin) {
     try {
@@ -132,7 +171,8 @@ app.post('/v1/ai/generate', async (c) => {
       const isAllowedHost =
         hostname === 'localhost' ||
         hostname === '127.0.0.1' ||
-        hostname.endsWith('.pages.dev') ||
+        hostname === 'fiqtor.pages.dev' ||
+        hostname.endsWith('.fiqtor-com.pages.dev') ||
         hostname === 'fiqtor.com' ||
         hostname.endsWith('.fiqtor.com');
       if (!isAllowedHost) {
@@ -141,6 +181,21 @@ app.post('/v1/ai/generate', async (c) => {
     } catch {
       return c.json({ status: 'failed', text: 'Invalid Origin' }, 403);
     }
+  }
+
+  const fetchSite = c.req.header('sec-fetch-site');
+  if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'same-site' && fetchSite !== 'none') {
+    return c.json({ status: 'failed', text: 'Cross-site request rejected' }, 403);
+  }
+
+  const clientIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if (!checkAiRateLimit(clientIp)) {
+    return c.json({ status: 'failed', text: 'Too many requests. Please try again shortly.' }, 429);
+  }
+
+  const contentLength = Number(c.req.header('content-length') || '0');
+  if (contentLength > MAX_REQUEST_BYTES) {
+    return c.json({ status: 'failed', text: 'Request payload too large.' }, 413);
   }
 
   const env = c.env;
@@ -208,46 +263,39 @@ app.post('/v1/ai/generate', async (c) => {
   const fallbackModel = env.AI_MODEL_FALLBACK || 'gemini-3.1-flash-lite';
   const modelsToTry = primaryModel === fallbackModel ? [primaryModel] : [primaryModel, fallbackModel];
 
-  // Construct Gemini REST contents
-  const contents: Array<{ role: string; parts: Array<Record<string, unknown>> }> = [
-    {
-      role: 'user',
-      parts: [{ text: SYSTEM_PROMPT }],
-    },
-    {
-      role: 'model',
-      parts: [{ text: `Understood. I am the AI assistant for ${BRAND_NAME}'s personal website.` }],
-    },
-  ];
-
+  // Construct native Gemini systemInstruction + validated contents
+  let instructionText = SYSTEM_PROMPT;
   if (lang || currentPath) {
     const langNote = lang
-      ? `The visitor's current website language is '${lang}'. Respond in ${
+      ? `The visitor's current website language is '${lang === 'zh' ? 'zh' : lang === 'id' ? 'id' : 'en'}'. Respond in ${
           lang === 'zh' ? 'Simplified Chinese (简体中文)' : lang === 'id' ? 'Bahasa Indonesia' : 'English'
         }.`
       : '';
-    const pathNote =
-      typeof currentPath === 'string' && currentPath.startsWith('/')
-        ? ` The visitor is currently viewing route '${currentPath.slice(0, 120)}'.`
+    const safePath =
+      typeof currentPath === 'string' && /^\/[a-zA-Z0-9\-_/#]*$/.test(currentPath)
+        ? currentPath.slice(0, 120)
         : '';
-    contents.push(
-      {
-        role: 'user',
-        parts: [{ text: `[System note: ${langNote}${pathNote}]` }],
-      },
-      {
-        role: 'model',
-        parts: [{ text: 'Understood, I will use this context and language preference.' }],
-      },
-    );
+    const pathNote = safePath ? ` The visitor is currently viewing route '${safePath}'.` : '';
+    instructionText += `\nVisitor Context:\n${langNote}${pathNote}`;
   }
+
+  const contents: Array<{ role: string; parts: Array<Record<string, unknown>> }> = [];
 
   if (Array.isArray(history)) {
     for (const h of history.slice(-10)) {
-      if (h && h.role && h.parts && Array.isArray(h.parts)) {
+      if (!h || !Array.isArray(h.parts)) continue;
+      const textParts: Array<{ text: string }> = [];
+      for (const p of h.parts) {
+        const rawText = typeof p === 'string' ? p : (p && typeof p.text === 'string' ? p.text : '');
+        const trimmed = rawText.trim();
+        if (trimmed) {
+          textParts.push({ text: trimmed.slice(0, MAX_HISTORY_TEXT_LEN) });
+        }
+      }
+      if (textParts.length > 0) {
         contents.push({
           role: h.role === 'model' ? 'model' : 'user',
-          parts: h.parts.map((p) => (typeof p === 'string' ? { text: p } : (p as Record<string, unknown>))),
+          parts: textParts,
         });
       }
     }
@@ -276,11 +324,18 @@ app.post('/v1/ai/generate', async (c) => {
     let lastStatus = 500;
 
     for (const model of modelsToTry) {
-      const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`;
+      const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`;
       const res = await fetch(geminiEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents }),
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instructionText }] },
+          contents,
+        }),
+        signal: AbortSignal.timeout(20_000),
       });
       if (res.ok && res.body) {
         upstreamRes = res;
@@ -290,8 +345,9 @@ app.post('/v1/ai/generate', async (c) => {
     }
 
     if (!upstreamRes || !upstreamRes.body) {
+      console.warn(`[AI API] All models failed, last status: ${lastStatus}`);
       return new Response(
-        `data: ${JSON.stringify({ status: 'failed', text: `AI service unavailable: ${lastStatus}` })}\n\ndata: [DONE]\n\n`,
+        `data: ${JSON.stringify({ status: 'failed', text: 'AI service is temporarily unavailable.' })}\n\ndata: [DONE]\n\n`,
         { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } },
       );
     }
@@ -329,8 +385,8 @@ app.post('/v1/ai/generate', async (c) => {
         }
         await writer.write(encoder.encode(`data: [DONE]\n\n`));
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Stream error';
-        await writer.write(encoder.encode(`data: ${JSON.stringify({ status: 'failed', text: message })}\n\n`));
+        console.error('[AI Stream Error]', err);
+        await writer.write(encoder.encode(`data: ${JSON.stringify({ status: 'failed', text: 'Stream interrupted.' })}\n\n`));
       } finally {
         await writer.close();
       }
@@ -344,9 +400,9 @@ app.post('/v1/ai/generate', async (c) => {
       },
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Internal error';
+    console.error('[AI API Error]', error);
     return new Response(
-      `data: ${JSON.stringify({ status: 'failed', text: message })}\n\ndata: [DONE]\n\n`,
+      `data: ${JSON.stringify({ status: 'failed', text: 'Internal error' })}\n\ndata: [DONE]\n\n`,
       { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } },
     );
   }
@@ -362,8 +418,8 @@ app.get('/v1/github/contributions', async (c) => {
     return c.json({ status: 'error', message: 'GITHUB_TOKEN not configured' }, 500);
   }
 
-  const query = `query {
-    user(login: "${username}") {
+  const query = `query($login: String!) {
+    user(login: $login) {
       contributionsCollection {
         contributionCalendar {
           colors
@@ -386,7 +442,8 @@ app.get('/v1/github/contributions', async (c) => {
         'Content-Type': 'application/json',
         'User-Agent': 'fiqtor-portfolio-api',
       },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, variables: { login: username } }),
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
@@ -397,8 +454,8 @@ app.get('/v1/github/contributions', async (c) => {
       'Cache-Control': 'public, max-age=3600, s-maxage=3600',
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    return c.json({ status: 'error', message }, 500);
+    console.error('[GitHub API Error]', err);
+    return c.json({ status: 'error', message: 'Failed to fetch GitHub contributions' }, 500);
   }
 });
 
@@ -411,6 +468,7 @@ app.get('/v1/wakatime', async (c) => {
   try {
     const pubRes = await fetch('https://wakatime.com/api/v1/users/fiqtor/stats', {
       headers: { 'User-Agent': 'PersonalWebsite/1.0' },
+      signal: AbortSignal.timeout(8_000),
     });
     if (pubRes.ok) {
       const pubJson = (await pubRes.json()) as {
@@ -455,6 +513,7 @@ app.get('/v1/wakatime', async (c) => {
   try {
     const res = await fetch('https://wakatime.com/api/v1/users/current/all_time_since_today', {
       headers: { Authorization: authHeader },
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!res.ok) throw new Error(`WakaTime API returned ${res.status}`);
@@ -473,8 +532,8 @@ app.get('/v1/wakatime', async (c) => {
       },
     );
   } catch (err: unknown) {
-    const error = err instanceof Error ? err.message : 'Unknown error';
-    return c.json({ status: 503, message: 'WakaTime unreachable', error }, 503);
+    console.error('[WakaTime API Error]', err);
+    return c.json({ status: 503, message: 'WakaTime unreachable' }, 503);
   }
 });
 
@@ -492,7 +551,7 @@ app.get('/v1/crypto', async (c) => {
   try {
     const res = await fetch(
       'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,solana&order=market_cap_desc&sparkline=false&price_change_percentage=24h,30d',
-      { headers },
+      { headers, signal: AbortSignal.timeout(8_000) },
     );
 
     if (!res.ok) throw new Error(`CoinGecko returned ${res.status}`);
@@ -611,6 +670,7 @@ app.get('/v1/social/stats', async (c) => {
           Accept: 'application/json',
           'User-Agent': 'RapidAPI-Playground',
         },
+        signal: AbortSignal.timeout(8_000),
       });
 
       if (res.ok) {
@@ -653,6 +713,7 @@ app.get('/v1/social/stats', async (c) => {
           Accept: 'application/json',
           'User-Agent': 'RapidAPI-Playground',
         },
+        signal: AbortSignal.timeout(8_000),
       });
 
       if (res.ok) {
