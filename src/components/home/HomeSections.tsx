@@ -5,7 +5,7 @@ import { isFinePointer, isReducedMotion } from '../../lib/utils';
 import { CountUp, InteractiveTitle, useReveal } from '../../hooks/useReveal';
 import { CertCard, ProjectCard } from '../Cards';
 import { useLanguage } from '../../lib/catalog';
-import { LiveStats } from './LiveStats';
+import { LiveStats, fetchGithubCalendar } from './LiveStats';
 import { SkillLogo } from '../SkillLogo';
 import { FaqList } from '../FaqList';
 import { ProcessSteps } from '../ProcessSteps';
@@ -338,13 +338,32 @@ function Heatmap() {
 
   useEffect(() => {
     let cancelled = false;
-    // Public contributions API — no token needed, CORS enabled.
-    fetch(`https://github-contributions-api.jogruber.de/v1/${S.github}?y=last`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('request failed'))))
-      .then((d: GhResponse) => {
+    const levelFor = (c: number) => (c === 0 ? 0 : c < 2 ? 1 : c < 4 ? 2 : c < 7 ? 3 : 4);
+
+    // Prefer our edge-cached backend endpoint (shared with LiveStats), fall back to public API.
+    fetchGithubCalendar()
+      .then((payload) => {
+        const weeks = payload?.user?.contributionsCollection?.contributionCalendar?.weeks;
+        if (weeks && weeks.length) {
+          const days: Day[] = [];
+          for (const w of weeks) {
+            for (const d of w.contributionDays ?? []) {
+              const count = Number(d.contributionCount ?? 0);
+              days.push({ date: d.date, count, level: levelFor(count) });
+            }
+          }
+          if (days.length) return days;
+        }
+        return fetch(`https://github-contributions-api.jogruber.de/v1/${S.github}?y=last`)
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error('request failed'))))
+          .then((d: GhResponse) => {
+            const days = toDays(d);
+            if (!days.length) throw new Error('empty payload');
+            return days;
+          });
+      })
+      .then((days) => {
         if (cancelled) return;
-        const days = toDays(d);
-        if (!days.length) throw new Error('empty payload');
         setState({ days, live: true, loading: false });
       })
       .catch(() => {

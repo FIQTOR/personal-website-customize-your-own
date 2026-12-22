@@ -126,6 +126,43 @@ function usePolling<T>(load: (signal: AbortSignal) => Promise<T | null>, interva
   return { data, done };
 }
 
+/** Shared response shape for `/v1/github/contributions`. */
+export type GithubCalendarPayload = {
+  user?: {
+    contributionsCollection?: {
+      contributionCalendar?: {
+        totalContributions?: number;
+        weeks?: Array<{
+          contributionDays?: Array<{ date: string; contributionCount: number }>;
+        }>;
+      };
+    };
+  };
+};
+
+let ghInFlight: Promise<GithubCalendarPayload | null> | null = null;
+let ghCached: { data: GithubCalendarPayload; ts: number } | null = null;
+const GH_CLIENT_TTL_MS = 10 * 60_000;
+
+/** Deduplicated fetch so Heatmap and GithubPanel share a single request. */
+export function fetchGithubCalendar(signal?: AbortSignal): Promise<GithubCalendarPayload | null> {
+  if (ghCached && Date.now() - ghCached.ts < GH_CLIENT_TTL_MS) {
+    return Promise.resolve(ghCached.data);
+  }
+  if (ghInFlight) return ghInFlight;
+  ghInFlight = getJson<GithubCalendarPayload>('/v1/github/contributions', signal)
+    .then((res) => {
+      if (res?.user?.contributionsCollection?.contributionCalendar) {
+        ghCached = { data: res, ts: Date.now() };
+      }
+      return res;
+    })
+    .finally(() => {
+      ghInFlight = null;
+    });
+  return ghInFlight;
+}
+
 function CryptoPanel() {
   const { lang } = useLanguage();
   const { data, done } = usePolling<Coins>(
@@ -133,7 +170,7 @@ function CryptoPanel() {
       const payload = await getJson<{ data?: Coins }>('/v1/crypto', signal);
       return payload?.data ?? null;
     },
-    30_000,
+    60_000,
   );
 
   if (!data) {
@@ -330,10 +367,7 @@ function GithubPanel() {
   const { lang } = useLanguage();
   const { data, done } = usePolling<{ total: number }>(
     async (signal) => {
-      const d = await getJson<{ user?: { contributionsCollection?: { contributionCalendar?: { totalContributions?: number } } } }>(
-        '/v1/github/contributions',
-        signal,
-      );
+      const d = await fetchGithubCalendar(signal);
       const total = d?.user?.contributionsCollection?.contributionCalendar?.totalContributions;
       return typeof total === 'number' ? { total } : null;
     },
@@ -357,12 +391,43 @@ function GithubPanel() {
 
 
 export function LiveStats() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
+
+  useEffect(() => {
+    if (visible) return;
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '250px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible]);
+
   return (
-    <div className="live rv">
-      <CryptoPanel />
-      <SocialPanel />
-      <WakaPanel />
-      <GithubPanel />
+    <div ref={rootRef} className="live rv">
+      {visible ? (
+        <>
+          <CryptoPanel />
+          <SocialPanel />
+          <WakaPanel />
+          <GithubPanel />
+        </>
+      ) : (
+        <>
+          <div className="lv"><span className="lv-skel" /></div>
+          <div className="lv"><span className="lv-skel" /></div>
+          <div className="lv"><span className="lv-skel" /></div>
+          <div className="lv"><span className="lv-skel" /></div>
+        </>
+      )}
     </div>
   );
 }

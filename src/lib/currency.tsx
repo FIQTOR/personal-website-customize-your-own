@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useMemo, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLanguage } from './catalog';
 
 export type CurrencyCode = 'IDR' | 'USD' | 'CNY' | 'SGD' | 'EUR' | 'GBP' | 'AUD' | 'JPY' | 'MYR';
@@ -42,6 +42,7 @@ interface CurrencyCtx {
   setCurrency: (c: CurrencyCode) => void;
   formatPrice: (amountIDR: number, periodSuffix?: { en: string; id: string; zh?: string }) => string;
   rates: Record<string, number>;
+  ensureRatesLoaded: () => void;
 }
 
 const CurrencyContext = createContext<CurrencyCtx | null>(null);
@@ -62,26 +63,30 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const currency: CurrencyCode = manualCurrency ?? (lang === 'zh' ? 'CNY' : lang === 'id' ? 'IDR' : 'USD');
 
   const [rates, setRates] = useState<Record<string, number>>(FALLBACK_RATES_FROM_IDR);
+  const fetchedRef = useRef(false);
+  const mountedRef = useRef(true);
 
-  // Fetch live exchange rates from open.er-api.com
   useEffect(() => {
-    let active = true;
-    const fetchRates = async () => {
-      try {
-        const res = await fetch('https://open.er-api.com/v6/latest/IDR');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (active && data?.rates) {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // Lazy-fetch live exchange rates only when a consumer actually calls useCurrency()
+  const ensureRatesLoaded = useCallback(() => {
+    if (fetchedRef.current) return;
+    fetchedRef.current = true;
+    fetch('https://open.er-api.com/v6/latest/IDR')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (mountedRef.current && data?.rates) {
           setRates((prev) => ({ ...prev, ...data.rates }));
         }
-      } catch {
+      })
+      .catch(() => {
         /* fallback rates remain */
-      }
-    };
-    fetchRates();
-    return () => {
-      active = false;
-    };
+      });
   }, []);
 
   const setCurrency = (c: CurrencyCode) => {
@@ -123,7 +128,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   }, [currency, rates, lang]);
 
   return (
-    <CurrencyContext.Provider value={{ currency, setCurrency, formatPrice, rates }}>
+    <CurrencyContext.Provider value={{ currency, setCurrency, formatPrice, rates, ensureRatesLoaded }}>
       {children}
     </CurrencyContext.Provider>
   );
@@ -134,5 +139,9 @@ export function useCurrency(): CurrencyCtx {
   if (!ctx) {
     throw new Error('useCurrency must be used within CurrencyProvider');
   }
+  const { ensureRatesLoaded } = ctx;
+  useEffect(() => {
+    ensureRatesLoaded();
+  }, [ensureRatesLoaded]);
   return ctx;
 }

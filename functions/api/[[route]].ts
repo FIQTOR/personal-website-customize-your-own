@@ -408,8 +408,41 @@ app.post('/v1/ai/generate', async (c) => {
   }
 });
 
+// --- Edge Cache Helper ---
+const getEdgeCache = (): Cache | undefined =>
+  (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+
+const matchEdgeCache = async (keyUrl: string): Promise<Response | null> => {
+  const edgeCache = getEdgeCache();
+  if (!edgeCache) return null;
+  try {
+    return (await edgeCache.match(new Request(keyUrl))) ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const putEdgeCache = (
+  c: { executionCtx?: { waitUntil?: (p: Promise<unknown>) => void } },
+  keyUrl: string,
+  response: Response,
+): void => {
+  const edgeCache = getEdgeCache();
+  if (!edgeCache) return;
+  try {
+    const p = edgeCache.put(new Request(keyUrl), response.clone());
+    c.executionCtx?.waitUntil?.(p);
+  } catch {
+    // Ignore when executionCtx is unavailable
+  }
+};
+
 // --- GitHub Contributions ---
 app.get('/v1/github/contributions', async (c) => {
+  const cacheKey = 'https://cache.internal/api/v1/github/contributions';
+  const cached = await matchEdgeCache(cacheKey);
+  if (cached) return cached;
+
   const env = c.env;
   const username = env.GITHUB_USERNAME || 'FIQTOR';
   const token = env.GITHUB_TOKEN;
@@ -450,9 +483,11 @@ app.get('/v1/github/contributions', async (c) => {
     const data = (await res.json()) as { data?: unknown; errors?: Array<{ message: string }> };
     if (data.errors && data.errors.length > 0) throw new Error(data.errors[0].message);
 
-    return c.json(data.data, 200, {
-      'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+    const response = c.json(data.data, 200, {
+      'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=600',
     });
+    putEdgeCache(c, cacheKey, response);
+    return response;
   } catch (err: unknown) {
     console.error('[GitHub API Error]', err);
     return c.json({ status: 'error', message: 'Failed to fetch GitHub contributions' }, 500);
@@ -461,6 +496,10 @@ app.get('/v1/github/contributions', async (c) => {
 
 // --- WakaTime Stats ---
 app.get('/v1/wakatime', async (c) => {
+  const cacheKey = 'https://cache.internal/api/v1/wakatime';
+  const cached = await matchEdgeCache(cacheKey);
+  if (cached) return cached;
+
   const env = c.env;
   const apiKey = env.WAKATIME_APP_SECRET;
 
@@ -478,7 +517,7 @@ app.get('/v1/wakatime', async (c) => {
         };
       };
       if (pubJson.data?.human_readable_total) {
-        return c.json(
+        const response = c.json(
           {
             status: 200,
             message: 'Success',
@@ -492,9 +531,11 @@ app.get('/v1/wakatime', async (c) => {
           },
           200,
           {
-            'Cache-Control': 'public, max-age=1800, s-maxage=1800',
+            'Cache-Control': 'public, max-age=1800, s-maxage=1800, stale-while-revalidate=600',
           },
         );
+        putEdgeCache(c, cacheKey, response);
+        return response;
       }
     }
   } catch {
@@ -519,7 +560,7 @@ app.get('/v1/wakatime', async (c) => {
     if (!res.ok) throw new Error(`WakaTime API returned ${res.status}`);
     const json = (await res.json()) as { data?: unknown };
 
-    return c.json(
+    const response = c.json(
       {
         status: 200,
         message: 'Success',
@@ -528,9 +569,11 @@ app.get('/v1/wakatime', async (c) => {
       },
       200,
       {
-        'Cache-Control': 'public, max-age=300, s-maxage=300',
+        'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=300',
       },
     );
+    putEdgeCache(c, cacheKey, response);
+    return response;
   } catch (err: unknown) {
     console.error('[WakaTime API Error]', err);
     return c.json({ status: 503, message: 'WakaTime unreachable' }, 503);
@@ -543,6 +586,10 @@ import cryptoConfig from './config/crypto';
 const toRatio = (pct: unknown) => (typeof pct === 'number' ? 1 + pct / 100 : 1);
 
 app.get('/v1/crypto', async (c) => {
+  const cacheKey = 'https://cache.internal/api/v1/crypto';
+  const cached = await matchEdgeCache(cacheKey);
+  if (cached) return cached;
+
   const env = c.env;
   const apiKey = env.COINGECKO_API_KEY;
   const headers: Record<string, string> = { Accept: 'application/json' };
@@ -602,7 +649,7 @@ app.get('/v1/crypto', async (c) => {
       },
     };
 
-    return c.json(
+    const response = c.json(
       {
         status: 'success',
         source: 'live',
@@ -610,9 +657,11 @@ app.get('/v1/crypto', async (c) => {
       },
       200,
       {
-        'Cache-Control': 'public, max-age=60, s-maxage=60',
+        'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=60',
       },
     );
+    putEdgeCache(c, cacheKey, response);
+    return response;
   } catch {
     return c.json(
       {
@@ -637,16 +686,9 @@ const SOCIAL_LIVE_MAX_AGE_S = 21600; // 6 hours
 const SOCIAL_FALLBACK_MAX_AGE_S = 300; // 5 minutes
 
 app.get('/v1/social/stats', async (c) => {
-  const edgeCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
-  const cacheKey = new Request('https://cache.internal/api/v1/social/stats');
-  if (edgeCache) {
-    try {
-      const cachedRes = await edgeCache.match(cacheKey);
-      if (cachedRes) return cachedRes;
-    } catch {
-      // Ignore Cache API errors in non-standard runtimes
-    }
-  }
+  const cacheKey = 'https://cache.internal/api/v1/social/stats';
+  const cachedRes = await matchEdgeCache(cacheKey);
+  if (cachedRes) return cachedRes;
 
   const rapidApiKey = c.env.RAPIDAPI_KEY?.trim();
   let tiktokData = socialConfig.tiktok;
@@ -656,11 +698,13 @@ app.get('/v1/social/stats', async (c) => {
 
   const now = Date.now();
 
-  // 1. TikTok fetch & cache
-  if (cachedTikTok && now - cachedTikTok.timestamp < SOCIAL_CACHE_TTL_MS) {
-    tiktokData = cachedTikTok.data;
-    sourceTikTok = 'memory_cache';
-  } else if (rapidApiKey) {
+  const fetchTikTok = async () => {
+    if (cachedTikTok && now - cachedTikTok.timestamp < SOCIAL_CACHE_TTL_MS) {
+      tiktokData = cachedTikTok.data;
+      sourceTikTok = 'memory_cache';
+      return;
+    }
+    if (!rapidApiKey) return;
     try {
       const username = socialConfig.usernames.tiktok;
       const res = await fetch(`https://tiktok-api23.p.rapidapi.com/api/user/info?uniqueId=${encodeURIComponent(username)}`, {
@@ -696,13 +740,15 @@ app.get('/v1/social/stats', async (c) => {
     } catch (err) {
       console.warn('[TikTok API] Fetch failed, using fallback:', err);
     }
-  }
+  };
 
-  // 2. Instagram fetch & cache
-  if (cachedInstagram && now - cachedInstagram.timestamp < SOCIAL_CACHE_TTL_MS) {
-    instagramData = cachedInstagram.data;
-    sourceInstagram = 'memory_cache';
-  } else if (rapidApiKey) {
+  const fetchInstagram = async () => {
+    if (cachedInstagram && now - cachedInstagram.timestamp < SOCIAL_CACHE_TTL_MS) {
+      instagramData = cachedInstagram.data;
+      sourceInstagram = 'memory_cache';
+      return;
+    }
+    if (!rapidApiKey) return;
     try {
       const igUsername = socialConfig.usernames.instagram;
       const igProfileUrl = encodeURIComponent(`https://www.instagram.com/${igUsername}/`);
@@ -735,7 +781,9 @@ app.get('/v1/social/stats', async (c) => {
     } catch (err) {
       console.warn('[Instagram API] Fetch failed, using fallback:', err);
     }
-  }
+  };
+
+  await Promise.allSettled([fetchTikTok(), fetchInstagram()]);
 
   const hasLive = sourceTikTok !== 'fallback' || sourceInstagram !== 'fallback';
   const maxAge = hasLive ? SOCIAL_LIVE_MAX_AGE_S : SOCIAL_FALLBACK_MAX_AGE_S;
@@ -760,13 +808,8 @@ app.get('/v1/social/stats', async (c) => {
     },
   );
 
-  if (hasLive && edgeCache) {
-    try {
-      const putPromise = edgeCache.put(cacheKey, response.clone());
-      c.executionCtx?.waitUntil(putPromise);
-    } catch {
-      // Ignore when executionCtx is unavailable
-    }
+  if (hasLive) {
+    putEdgeCache(c, cacheKey, response);
   }
 
   return response;
