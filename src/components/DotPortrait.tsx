@@ -225,7 +225,7 @@ export function DotPortrait({ id, className, started = true }: { id?: string; cl
       if (e.pointerType !== 'mouse') leave();
     };
 
-    root.addEventListener('pointermove', setPtr);
+    root.addEventListener('pointermove', setPtr, { passive: true });
     root.addEventListener('pointerdown', onDown);
     root.addEventListener('pointerleave', leave);
     root.addEventListener('pointercancel', leave);

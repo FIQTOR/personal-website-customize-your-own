@@ -152,7 +152,13 @@ function Pricing() {
             ))}
           </tbody>
         </table>
-        <p className="prt-note">{S.budgetNote[lang] || S.budgetNote.en}</p>
+        <p className="prt-note">
+          {t(
+            'Scope and estimate are tailored to your requirements. Discuss your brief via WhatsApp or the Contact page for a tailored quote.',
+            'Lingkup kerja dan estimasi disesuaikan dengan kebutuhan Anda. Diskusikan brief lewat WhatsApp atau halaman Kontak untuk penawaran.',
+            '项目范围与报价根据您的需求定制。可通过 WhatsApp 或联系页面沟通需求以获取定制方案。',
+          )}
+        </p>
       </div>
     </Section>
   );
@@ -252,7 +258,7 @@ function Cloud() {
         b.style.setProperty('--tx', '0px');
         b.style.setProperty('--ty', '0px');
       });
-    cloud.addEventListener('pointermove', onMove);
+    cloud.addEventListener('pointermove', onMove, { passive: true });
     cloud.addEventListener('pointerleave', onLeave);
     return () => {
       cloud.removeEventListener('pointermove', onMove);
@@ -406,7 +412,7 @@ function Heatmap() {
       cells.forEach((x) => x.classList.remove('h0', 'h1', 'h2'));
       setHover(null);
     };
-    hm.addEventListener('pointermove', onMove);
+    hm.addEventListener('pointermove', onMove, { passive: true });
     hm.addEventListener('pointerleave', onLeave);
     return () => {
       hm.removeEventListener('pointermove', onMove);

@@ -46,7 +46,7 @@ export function FaqList({ limit, compact = false }: { limit?: number; compact?: 
     // Start on the next frame so the first measurement happens after layout.
     const raf = requestAnimationFrame(upd);
     addEventListener('scroll', upd, { passive: true });
-    addEventListener('resize', upd);
+    addEventListener('resize', upd, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       removeEventListener('scroll', upd);

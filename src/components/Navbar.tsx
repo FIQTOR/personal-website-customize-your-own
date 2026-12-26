@@ -191,7 +191,7 @@ export function Navbar() {
     const sync = () => movePill(activeRef.current ?? L.querySelector<HTMLAnchorElement>('a.on'));
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
     ro?.observe(L);
-    addEventListener('resize', sync);
+    addEventListener('resize', sync, { passive: true });
     document.fonts?.ready.then(sync).catch(() => {});
     return () => {
       ro?.disconnect();

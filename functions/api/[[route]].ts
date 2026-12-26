@@ -14,7 +14,7 @@ import {
   RESUME,
   SOCIAL_LINKS,
 } from '../../src/config/Identity';
-import { rawProjects } from '../../src/data/projects';
+import { PROJECT_COUNT, PROJECT_SUMMARY } from './config/projects';
 
 export interface Env {
   GEMINI_API_KEY?: string;
@@ -110,11 +110,6 @@ const isNavigationIntent = (text: string, tokens: string[]) => {
   return NAV_PHRASES.some((re) => re.test(text));
 };
 
-const PROJECT_SUMMARY = rawProjects
-  .slice(0, 12)
-  .map((p) => `- ${p.title.en} (${p.category}): ${p.description.en.split('. ')[0]}.`)
-  .join('\n');
-
 const SYSTEM_PROMPT = `
 System instruction:
 
@@ -128,7 +123,7 @@ About ${BRAND_NAME}:
 - Contact: Email ${CONTACT_EMAIL}, WhatsApp +${WHATSAPP_NUMBER} (https://wa.me/${WHATSAPP_NUMBER})
 - ATS Résumé (PDF): ${SITE_ORIGIN}${RESUME.atsEn} (EN) | ${SITE_ORIGIN}${RESUME.atsId} (ID)
 
-Portfolio (${rawProjects.length} shipped projects, including):
+Portfolio (${PROJECT_COUNT} shipped projects, including):
 ${PROJECT_SUMMARY}
 
 Services & Starting Pricing:
