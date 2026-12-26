@@ -3,9 +3,10 @@
 # FIQTOR Portfolio — v3
 
 **A dark-first, motion-rich personal portfolio template**
-built with React 19 · TypeScript · Vite — bilingual, SEO/AEO/GEO-ready, and easy to make yours.
+built with React 19 · TypeScript · Vite — trilingual (EN / ID / ZH), SEO/AEO/GEO-ready, and easy to make yours.
 
 [![Use this template](https://img.shields.io/badge/Use%20this%20template-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/FIQTOR/personal-website-customize-your-own/generate)
+[![Release v3.3.0](https://img.shields.io/badge/Release-v3.3.0-f59e0b?style=for-the-badge&logo=github&logoColor=white)](https://github.com/FIQTOR/personal-website-customize-your-own/releases/tag/v3.3.0)
 [![Live demo](https://img.shields.io/badge/Live%20demo-fiqtor.pages.dev-000000?style=for-the-badge&logo=googlechrome&logoColor=white)](https://fiqtor.pages.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](./LICENSE)
 
@@ -28,7 +29,7 @@ of plain TypeScript files.
 | **Distinctive design** | Dark canvas, dot grid, oversized typography, one-click **monochrome light theme** |
 | **Motion system** | GSAP hero intro, column-curtain page transitions, scroll reveals, magnetic buttons, interactive dot portrait — all respect `prefers-reduced-motion` |
 | **Trilingual (EN / ID / ZH)** | Every string is localized across English, Indonesian, and Simplified Chinese; a language switch in the navbar and `<head>` `hreflang` |
-| **Real content catalogue** | 40 projects, 30 certificates (49 credential items), 4 career roles, 9-currency dynamic price converter — filterable, searchable, with a detail modal + gallery lightbox |
+| **Real content catalogue** | 41 projects, 30 certificates (49 credential items), 4 career roles, 9-currency dynamic price converter — filterable, searchable, with a detail modal + gallery lightbox |
 | **Live integrations** | AI assistant (SSE streaming), contact form (reCAPTCHA), GitHub contributions, WakaTime, crypto prices, social stats — each **degrades gracefully** if the backend is down |
 | **SEO · AEO · GEO** | Per-route static HTML, `sitemap.xml`, `robots.txt`, JSON-LD (`Person`, `FAQPage`, `HowTo`, `ItemList`…), `llms.txt` / `llms-full.txt` |
 | **Mobile-audited** | 320–430px safe, bottom-sheet modals, iOS-safe inputs, ≥2.9rem tap targets |

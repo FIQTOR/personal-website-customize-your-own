@@ -39,7 +39,7 @@ export const socialConfig: SocialConfig = {
   instagram: {
     followers: 742,
     following: 579,
-    avatar: 'https://6f2859a7-8667-4b05-9978-a8922e29bf1f.selstorage.ru/INST:17841407124984691?time=1795506766',
+    avatar: '',
     name: 'fiqtor 胡伟明',
   },
 };

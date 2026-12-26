@@ -1,9 +1,8 @@
 /**
  * Optional Google reCAPTCHA v2 (checkbox) site key.
  *
- * Only the SITE key may live on the client — the secret stays on the backend
- * (`backend/.env` → `RECAPTCHA_SECRET`). When the key is empty the contact
- * form skips the widget and relies on the backend's validation + rate limits.
+ * Only the SITE key may live on the client. When the key is empty the contact
+ * form skips the widget and redirects directly to WhatsApp with a formatted brief.
  *
  * `import.meta.env.VITE_RECAPTCHA_SITE_KEY` is inlined at build time.
  */

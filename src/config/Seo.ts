@@ -5,7 +5,7 @@
  * `vite.config.ts` imports the `render*` helpers to bake real metadata into
  * `index.html` (and a static HTML shell per route) at build time, so crawlers
  * that do not run JavaScript still see route-specific titles and descriptions.
- * At runtime `<Seo />` (react-helmet-async) writes the same values for SPA
+ * At runtime `<Seo />` updates the same `<head>` tags in place for SPA
  * navigation.
  *
  * Three layers live here:

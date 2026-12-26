@@ -12,7 +12,7 @@ import { initAnalytics, trackPageView } from '../lib/analytics';
  * way the "Pages and screens" report ever shows `/projects`, `/career`, etc.
  *
  * The first view is scheduled on a short timeout so the route's `<title>` has
- * been written by `<Seo />` (react-helmet-async commits after render) — sending
+ * been written by `<Seo />` — sending
  * it synchronously would tag the landing view with the previous page's title.
  */
 export function Analytics() {

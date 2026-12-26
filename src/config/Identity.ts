@@ -46,7 +46,7 @@ export const COUNTRY = 'Indonesia';
 export const COUNTRY_CODE = 'ID';
 
 /** Spoken languages. */
-export const LANGUAGES = ['English', 'Bahasa Indonesia'];
+export const LANGUAGES = ['English', 'Bahasa Indonesia', 'Mandarin Chinese'];
 
 /** Founder of the company below — used for credentials and "known as". */
 export const FOUNDER_OF = 'IARTY';

@@ -89,13 +89,12 @@ const NAV_PHRASES = [
 
 const REDIRECT_MAP: Record<string, string[]> = {
   '/': ['home', 'homepage', 'beranda', 'landing', '首页', '主页'],
-  '/talk': ['contact', 'kontak', 'hubungi', 'talk', '联系', '沟通', '合作'],
+  '/contact': ['contact', 'kontak', 'hubungi', 'talk', '联系', '沟通', '合作'],
   '/#about': ['about', 'tentang', 'profil', '关于', '个人介绍'],
   '/#skills': ['skill', 'skills', 'kemampuan', 'keahlian', '技能', '技术栈'],
-  '/career': ['career', 'karir', 'pengalaman', 'experience', '经历', '履历', '职业历程'],
-  '/roadmap': ['roadmap', 'belajar', 'learn', '路线图'],
+  '/career': ['career', 'karir', 'pengalaman', 'experience', 'roadmap', 'belajar', 'learn', '路线图', '经历', '履历', '职业历程'],
   '/projects': ['project', 'projects', 'projek', 'portfolio', 'portofolio', 'proyek', '项目', '作品集', '案例'],
-  '/certification': ['certificates', 'certificate', 'certifications', 'sertifikat', 'certification', '证书', '资质', '认证'],
+  '/certificates': ['certificates', 'certificate', 'certifications', 'sertifikat', 'certification', '证书', '资质', '认证'],
 };
 
 const SOCIAL_MAP: Record<string, string[]> = {
